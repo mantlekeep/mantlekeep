@@ -10,6 +10,7 @@ module directory, and a note at the repository root is not in it.
 | `mantlekeep-estate` | governs what runs where | [CHANGELOG](mantlekeep-estate/CHANGELOG.md) |
 | `mantlekeep-kafka` | applies an approved grant to Kafka | [CHANGELOG](mantlekeep-kafka/CHANGELOG.md) |
 | `mantlekeep-policy-postgres` | holds the policy documents in Postgres | [CHANGELOG](mantlekeep-policy-postgres/CHANGELOG.md) |
+| `mantlekeep-portal` | the Java portal framework: one sign-in, one shell, many teams' apps inside it | [CHANGELOG](mantlekeep-portal/CHANGELOG.md) |
 
 Rendered notes for each release are on the [Releases page](https://github.com/mantlekeep/mantlekeep/releases).
 

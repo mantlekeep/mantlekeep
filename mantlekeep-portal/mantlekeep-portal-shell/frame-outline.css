@@ -1,0 +1,33 @@
+/* frame-outline.css: what a page shows before <mantle-shell>'s script has run: the
+   frame's outline only, never the content without its frame.
+   The top bar's band, the rail's column on a desk, the card, the status line's band; the content is held. When the
+   script runs, the real frame takes this element's place and the content appears inside it, where it stays: nothing
+   moves. If the script has not run within 3 s (no portal in front, or the shell failed), the content is shown without
+   a frame, so a page is never blank for long. Every page that wears <mantle-shell> links this file in its head, after
+   tokens.css. Reads tokens only. */
+body:has(> mantle-shell:not(:defined)) { margin: 0; }
+mantle-shell:not(:defined) {
+  display: flow-root;                                               /* its children's margins stay inside it */
+  position: relative;
+  min-height: 100vh;
+  background: var(--brand-canvas);
+  box-shadow: inset 0 -33px 0 var(--brand-raised);                  /* the status line's band */
+}
+mantle-shell:not(:defined) > * { visibility: hidden; animation: mantle-frame-late 0s 3s forwards; }
+@keyframes mantle-frame-late { to { visibility: visible; } }
+mantle-shell:not(:defined)::before {                                 /* the top bar's band */
+  content: ""; position: absolute; top: 0; left: 0; right: 0; height: 45px;
+  background: var(--brand-raised); border-bottom: 1px solid var(--brand-line);
+}
+mantle-shell:not(:defined)::after {                                  /* the card */
+  content: ""; position: absolute; top: 61px; left: calc(15rem + 20px); right: 20px; bottom: 53px;
+  background: var(--brand-surface); border: 1px solid var(--brand-line); border-radius: 12px;
+}
+@media (min-width: 40.0625rem) {                                     /* the rail's column, on a desk */
+  mantle-shell:not(:defined) { background: linear-gradient(to right, var(--brand-raised) 15rem, var(--brand-canvas) 15rem); }
+}
+@media (max-width: 40rem) {                                          /* a phone: the rail is the drawer; a taller status */
+  mantle-shell:not(:defined) { box-shadow: inset 0 -64px 0 var(--brand-raised); }
+  mantle-shell:not(:defined)::before { height: 53px; }
+  mantle-shell:not(:defined)::after { top: 69px; left: 12px; right: 12px; bottom: 76px; }
+}

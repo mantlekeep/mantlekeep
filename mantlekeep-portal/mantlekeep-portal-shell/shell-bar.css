@@ -1,0 +1,62 @@
+/* <mantle-shell-bar>'s own styles, inside its shadow root: the Go shell's chrome (raised strip, the core-coloured
+   mark, the wordmark and its product line, monospace) as one bar, for a page that does not sit in <mantle-shell>'s
+   frame. Tokens come from tokens.css and brand.css on :host. */
+:host {
+  display: block;
+  position: sticky; top: 0; z-index: 50;
+  font: 13px/1.45 var(--brand-font);
+  color: var(--brand-text);
+}
+* { box-sizing: border-box; }
+.bar {
+  display: flex; align-items: center; gap: 8px;
+  min-height: 52px; padding: 4px 12px;
+  padding-top: max(4px, env(safe-area-inset-top));
+  background: var(--brand-raised);
+  border-bottom: 1px solid var(--brand-line);
+}
+a { color: inherit; text-decoration: none; }
+a:focus-visible, summary:focus-visible, button:focus-visible { outline: 2px solid var(--brand-focus); outline-offset: 2px; border-radius: 8px; }
+.home { display: inline-grid; grid-template-columns: 12px minmax(0, auto); column-gap: 10px; align-content: center;
+  min-height: 44px; min-width: 0; padding: 0 4px; }
+.mark { grid-row: 1 / 3; align-self: center; width: 12px; height: 12px; border-radius: 3px; background: var(--brand-core); }
+.brand { font-weight: 800; letter-spacing: .14em; font-size: 15px; line-height: 1.1; }
+.portal {
+  font-size: 9px; font-weight: 600; letter-spacing: .3em; text-transform: uppercase;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--brand-muted);
+}
+.spacer { flex: 1; }
+summary, .icon {
+  list-style: none; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 44px; min-height: 44px; padding: 0 12px;
+  border: 1px solid var(--brand-line-strong); border-radius: 8px;
+  background: none; color: var(--brand-muted); font: inherit; font-weight: 600;
+}
+summary:hover, .icon:hover { color: var(--brand-text); background: var(--brand-sunken); }
+summary::-webkit-details-marker { display: none; }
+.icon { padding: 0; font-size: 16px; }
+.person summary { border-radius: 50%; padding: 0; min-width: 32px; min-height: 32px; width: 32px; height: 32px;
+  background: var(--brand-accent); color: var(--brand-accent-ink); border: 0; font-size: 12px; font-weight: 700; }
+details { position: static; }
+details[open] > summary { border-color: var(--brand-accent); }
+.menu {
+  position: absolute; left: 8px; right: 8px; top: calc(100% + 6px);
+  margin: 0; padding: 8px; list-style: none;
+  background: var(--brand-raised); border: 1px solid var(--brand-line); border-radius: 10px;
+  box-shadow: 0 8px 24px var(--brand-shadow);
+  max-height: 70vh; overflow: auto;
+}
+.menu li { margin: 0; }
+.menu a { display: flex; align-items: center; min-height: 40px; padding: 0 12px; border-radius: 8px; color: var(--brand-muted); }
+.menu a:hover { background: var(--brand-canvas); color: var(--brand-text); }
+.menu a[aria-current="page"] { background: var(--brand-canvas); color: var(--brand-text); font-weight: 600; }
+.group { font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--brand-faint); padding: 10px 12px 4px; }
+.empty { color: var(--brand-muted); padding: 10px 12px; }
+.switch { border-top: 1px solid var(--brand-line); margin-top: 6px; padding-top: 6px; }
+.name { margin: 6px 12px 0; font-weight: 600; }
+.who { margin: 0 12px 6px; color: var(--brand-muted); font-size: 11px; overflow-wrap: anywhere; }
+@media (min-width: 720px) {
+  .bar { padding-left: 20px; padding-right: 20px; }
+  .menu { left: auto; right: 12px; width: 320px; }
+}

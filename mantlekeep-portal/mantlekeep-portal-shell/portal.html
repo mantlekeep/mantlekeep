@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0c0e">
+  <title>MANTLE</title>
+  <script src="/shell/theme-boot.js"></script>
+  <link rel="icon" href="/shell/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/shell/tokens.css">
+  <link rel="stylesheet" href="/shell/frame-outline.css">
+  <link rel="stylesheet" href="/shell/brand.css">
+  <link rel="stylesheet" href="/shell/panel.css">
+  <script type="module" src="/shell/portal.js"></script>
+</head>
+<body>
+  <mantle-shell>
+    <h1 slot="title" id="greeting">Overview</h1>
+    <span slot="note" id="note" role="status">reading…</span>
+    <section class="stack" id="overview" aria-label="what needs you"></section>
+  </mantle-shell>
+</body>
+</html>

@@ -1,0 +1,91 @@
+/* MANTLE design tokens: the Go shell's palette, dark by default, light by OS or
+   by data-theme. On a page they sit on :root; inside a shadow root on :host, because a contained component
+   does not inherit the page's :root.
+
+   Two scales, told apart by prefix, never mixed in one rule:
+     --brand-*  IDENTITY: which deployment. A brand may restyle these (brand.css, the host's file).
+     --state-*  MEANING: ok, warn, critical, unknown. The same in every brand. A host refuses a palette file that
+                names them, their old aliases or a state class (the BFF, at start); declared !important here
+                too, so one that slipped through still could not restyle the alarm hierarchy.
+   A panel relies on the ten contract tokens only: --brand-{text,surface,line,muted,accent,font} and
+   --state-{ok,warn,critical,unknown}. The rest are the shell's own chrome. */
+
+:root, :host {
+  --brand-text: #e3e6ea;
+  --brand-surface: #1c2125;
+  --brand-line: #2a3036;
+  --brand-muted: #9ea6ae;
+  --brand-accent: #63a08a;
+  --brand-font: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --brand-canvas: #15191c;
+  --brand-raised: #0a0c0e;
+  --brand-sunken: #050607;
+  --brand-line-strong: #3b424a;
+  --brand-faint: #828a92;
+  --brand-accent-ink: #06100c;
+  --brand-core: #a8763c;
+  --brand-core-ink: #120c04;
+  --brand-focus: #8fc0ad;
+  --brand-shadow: #00000073;
+
+  --state-ok: #3fb27f !important;
+  --state-warn: #d9a13b !important;
+  --state-critical: #ef5b60 !important;
+  --state-unknown: #8593a1 !important;
+  --state-ok-wash: #10261d !important;
+  --state-warn-wash: #2b2110 !important;
+  --state-critical-wash: #2e1214 !important;
+  --state-unknown-wash: #1a1f24 !important;
+  color-scheme: dark;
+}
+
+/* Light: the OS asks for it and the person has not chosen dark, or the person chose light. */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]), :host(:not([data-theme="dark"])) {
+    --brand-text: #14171a; --brand-surface: #ffffff; --brand-line: #d8dcdf; --brand-muted: #4d555d;
+    --brand-accent: #2f6d57; --brand-canvas: #f2f4f5; --brand-raised: #e1e6e8; --brand-sunken: #cfd6d9;
+    --brand-line-strong: #b0b7bd; --brand-faint: #5f666f; --brand-accent-ink: #ffffff; --brand-core: #6b5228;
+    --brand-core-ink: #ffffff; --brand-focus: #2f6d57; --brand-shadow: #16231e1f;
+    --state-ok: #177046 !important; --state-warn: #8a5a00 !important;
+    --state-critical: #c1272d !important; --state-unknown: #5b6672 !important;
+    --state-ok-wash: #e6f4ec !important; --state-warn-wash: #fdf3e0 !important;
+    --state-critical-wash: #fdeaea !important; --state-unknown-wash: #eef1f4 !important;
+    color-scheme: light;
+  }
+}
+:root[data-theme="light"], :host([data-theme="light"]) {
+  --brand-text: #14171a; --brand-surface: #ffffff; --brand-line: #d8dcdf; --brand-muted: #4d555d;
+  --brand-accent: #2f6d57; --brand-canvas: #f2f4f5; --brand-raised: #e1e6e8; --brand-sunken: #cfd6d9;
+  --brand-line-strong: #b0b7bd; --brand-faint: #5f666f; --brand-accent-ink: #ffffff; --brand-core: #6b5228;
+  --brand-core-ink: #ffffff; --brand-focus: #2f6d57; --brand-shadow: #16231e1f;
+  --state-ok: #177046 !important; --state-warn: #8a5a00 !important;
+  --state-critical: #c1272d !important; --state-unknown: #5b6672 !important;
+  --state-ok-wash: #e6f4ec !important; --state-warn-wash: #fdf3e0 !important;
+  --state-critical-wash: #fdeaea !important; --state-unknown-wash: #eef1f4 !important;
+  color-scheme: light;
+}
+
+/* The 0.2/0.3 names, kept so a page written against them still renders (deprecated: use the two scales). */
+:root, :host {
+  --bg: var(--brand-canvas);
+  --bg-2: var(--brand-raised);
+  --panel: var(--brand-surface);
+  --panel-2: var(--brand-canvas);
+  --ink: var(--brand-text);
+  --muted: var(--brand-muted);
+  --line: var(--brand-line);
+  --line-soft: var(--brand-line);
+  --accent: var(--brand-accent);
+  --accent-2: var(--brand-focus);
+  --ok: var(--state-ok);
+  --amber: var(--state-warn);
+  --fail: var(--state-critical);
+  --purple: var(--brand-accent);
+  --idle: var(--state-unknown);
+  --glow: var(--brand-accent);
+  --glow-soft: 0 0 0 1px var(--brand-line);
+  --shadow: 0 1px 2px var(--brand-shadow), 0 8px 24px var(--brand-shadow);
+  --radius: 12px;
+  --grid: transparent;
+  --on-accent: var(--brand-accent-ink);
+}

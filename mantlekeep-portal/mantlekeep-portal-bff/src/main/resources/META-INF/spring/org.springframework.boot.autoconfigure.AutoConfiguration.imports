@@ -1,0 +1,2 @@
+dev.mantlekeep.portal.bff.PortalBffAutoConfiguration
+dev.mantlekeep.portal.bff.session.SessionDatabaseAutoConfiguration

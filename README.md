@@ -26,6 +26,7 @@ extend MantleKeep. It is licensed under **Apache-2.0**.
 | `mantlekeep-kafka/` | The **Kafka adapter** — applies an approved grant to an Apache Kafka cluster. Two deliberately asymmetric operations: `OnboardTeam` (rare, gated — PREFIXED ACLs + a byte-rate quota, and no `CREATE`) and `Provision` (frequent, instant — one topic inside a namespace the team already owns). Its own Go module, so the Kafka client never enters the core. |
 | `sdks/java/` | The **Java SDK** — a config-driven door client (`MantlekeepClient`), the adapter SPI, an in-memory store adapter, an allow-list policy adapter, and a Spring Boot starter. The socket products plug into. |
 | `mantlekeep-spring-boot/` | The **Spring Boot starter family** — reactive (WebFlux) door client, the `@MantlekeepIntent` aspect, identity resolution, and an AI/agent starter (BYOK adapter behind a port). |
+| `mantlekeep-portal/` | The **Java portal framework** — one sign-in, one shell around every page, and teams' apps opened inside it as children. A BFF library (OpenID Connect sign-in, sessions in Postgres, login tokens sealed at rest, each child proxied with a token for it alone), a UI host library, and the shell. See its [README](mantlekeep-portal/README.md). |
 | `docs/build-your-first-product.md`, `docs/examples/FirstProduct.java` | The **worked example** — a runnable tutorial that builds a governed product against the SDK (write a `WorkerPort`, wire the door, submit intents). This is MantleKeep's example. |
 | `docs/` | Usage notes and adoption guides — see **Documentation** below. |
 

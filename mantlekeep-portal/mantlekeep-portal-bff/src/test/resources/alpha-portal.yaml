@@ -1,0 +1,7 @@
+# The neutral portal the library's tests run in, named the way an app names its own (its portal.yaml). Not
+# called portal.yaml: this file ships in the test-jar the apps' tests use, and must never stand in for theirs.
+mantlekeep:
+  portal:
+    manifest:
+      id: alpha
+      label: Alpha

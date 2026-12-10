@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A BFF holds NO UI file: it is the API only, and the portal's UI app
+     serves every page. Packaged in the BFF library's jar (META-INF/mantle/no-ui-in-bff.xml) so it travels with the framework to every build; run by
+     the BFF builds through antrun (pure Ant, so a Windows build works too):
+       <ant antfile="...no-ui-in-bff.xml"><property name="jar" value="...the BFF's jar..."/></ant>
+     Fails, naming every entry, when the jar (a plain library jar or a Spring Boot app jar) holds
+       - a static-resource folder: static/, public/, resources/, templates/, META-INF/resources/, portal-components/;
+       - a file of a UI type (.html .htm .css .js .mjs .ts .tsx .jsx .svg .woff .woff2 .ico .webmanifest);
+       - the shell or the UI library as a nested jar in BOOT-INF/lib/. -->
+<project name="no-ui-in-bff" default="check">
+  <target name="check">
+    <fail unless="jar" message="no-ui-in-bff: name the jar (-Djar=...)"/>
+    <fail message="no-ui-in-bff: no such jar: ${jar}"><condition><not><available file="${jar}"/></not></condition></fail>
+    <!-- BOOT-INF/classes/ in a Boot jar, the root in a library jar -->
+    <pathconvert property="ui.found" pathsep="${line.separator}  " setonempty="false">
+      <zipfileset src="${jar}" includes="
+          BOOT-INF/classes/static/**,BOOT-INF/classes/public/**,BOOT-INF/classes/resources/**,BOOT-INF/classes/templates/**,
+          BOOT-INF/classes/META-INF/resources/**,BOOT-INF/classes/portal-components/**,
+          static/**,public/**,resources/**,templates/**,META-INF/resources/**,portal-components/**,
+          BOOT-INF/classes/**/*.html,BOOT-INF/classes/**/*.htm,BOOT-INF/classes/**/*.css,BOOT-INF/classes/**/*.js,
+          BOOT-INF/classes/**/*.mjs,BOOT-INF/classes/**/*.ts,BOOT-INF/classes/**/*.tsx,BOOT-INF/classes/**/*.jsx,
+          BOOT-INF/classes/**/*.svg,BOOT-INF/classes/**/*.woff,BOOT-INF/classes/**/*.woff2,BOOT-INF/classes/**/*.ico,
+          BOOT-INF/classes/**/*.webmanifest,
+          **/*.html,**/*.htm,**/*.css,**/*.js,**/*.mjs,**/*.ts,**/*.tsx,**/*.jsx,**/*.svg,**/*.woff,**/*.woff2,**/*.ico,**/*.webmanifest,
+          BOOT-INF/lib/*portal-shell-*.jar,BOOT-INF/lib/*portal-ui-*.jar"/>
+    </pathconvert>
+    <fail if="ui.found"
+          message="${jar} holds UI files. A BFF is the API only; the UI app serves the shell, the pages and the screens:${line.separator}  ${ui.found}"/>
+    <echo message="no UI files in ${jar}"/>
+  </target>
+</project>
