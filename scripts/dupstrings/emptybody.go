@@ -71,9 +71,10 @@ func reportEmptyBodies(roots []string) bool {
 	return found
 }
 
-// isBuildOutput keeps compiled and generated trees out of the report; Sonar does not scan them.
+// isBuildOutput keeps compiled, generated and vendored third-party trees out of the report; Sonar does not
+// scan them (sonar.exclusions names each).
 func isBuildOutput(path string) bool {
-	for _, dir := range []string{"/target/", "/build/", "/.gradle/", "/node_modules/"} {
+	for _, dir := range []string{"/target/", "/build/", "/.gradle/", "/node_modules/", "/vendor/"} {
 		if strings.Contains(path, dir) {
 			return true
 		}
