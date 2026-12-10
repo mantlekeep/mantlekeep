@@ -34,7 +34,7 @@ class ShellHostTest {
         assertThat(host.layout()).isEqualTo("survey");
         assertThat(host.crossEnvironment()).isFalse();
         assertThat(host.environment()).isEqualTo(new ShellSettings.Environment("sit", "preproduction", ""));
-        assertThat(host.brand()).isEqualTo("MANTLE");
+        assertThat(host.brand()).as("no wordmark named: the generic one").isEqualTo("MantleKeep");
         assertThat(host.me()).isEqualTo("/api/shell/me");
         assertThat(host.signOut()).isEqualTo("/api/logout");
         assertThat(host.signIn()).as("the BFF's sign-in, under /api, taking the page to return to as `to`").isEqualTo("/api/login");
@@ -42,6 +42,12 @@ class ShellHostTest {
         assertThat(host.apps()).as("where a screen's API is").isEqualTo("/apps/");
         assertThat(host.screens()).isEqualTo("/screens/");
         assertThat(host.needsContract()).isEqualTo(1);
+    }
+
+    @Test
+    void aDeploymentsOwnWordmarkIsTheOneTheShellIsTold() {
+        assertThat(hostFor(Map.of("mantlekeep.portal.shell.brand", " Cobalt ")).brand()).isEqualTo("Cobalt");
+        assertThat(hostFor(Map.of("mantlekeep.portal.shell.brand", " ")).brand()).as("blank is none").isEqualTo("MantleKeep");
     }
 
     @Test
@@ -65,11 +71,11 @@ class ShellHostTest {
     }
 
     @Test
-    void theDefaultBrandIsMantleTheShellsEmptyBrandFile() throws Exception {
+    void theDefaultPaletteIsTheShellsEmptyBrandFile() throws Exception {
         String served = body(new ShellHostController(settings(Map.of("mantlekeep.portal.shell.brand-css", "")), look()).brandCss());
         String packaged = new ClassPathResource("META-INF/resources/shell/brand.css").getContentAsString(StandardCharsets.UTF_8);
-        assertThat(served).isEqualTo(packaged).contains("default brand is MANTLE");
-        assertThat(served.replaceAll("(?s)/\\*.*?\\*/", "")).as("no rule: tokens.css's MANTLE stands").isBlank();
+        assertThat(served).isEqualTo(packaged).contains("default palette is the shell's own");
+        assertThat(served.replaceAll("(?s)/\\*.*?\\*/", "")).as("no rule: tokens.css's palette stands").isBlank();
     }
 
     @Test

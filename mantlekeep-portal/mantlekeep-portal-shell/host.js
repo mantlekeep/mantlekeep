@@ -16,9 +16,9 @@ export function host() {
       throw new Error("host.json answered " + response.status);
     }
     return response.json();
-  }).catch((unreachable) => {
+  }).catch((error) => {
     hostPromise = undefined; // not cached: the next ask tries the host again
-    throw unreachable;
+    throw error;
   });
   return hostPromise;
 }
@@ -28,6 +28,25 @@ export function signInUrl(config, here = window.location) {
   if (!config.signInReturn) return config.signIn;
   const back = config.signInReturn + "=" + encodeURIComponent(here.pathname + here.search);
   return config.signIn + (config.signIn.includes("?") ? "&" : "?") + back;
+}
+
+/**
+ * Where a signed-out person is sent: the host's sign-in as an absolute address, refused unless it is on this page's own
+ * origin. A host.json that named another site (or a javascript: address) can never send anyone there.
+ */
+export function signInTarget(config, here = window.location) {
+  const page = new URL(here.href);
+  const target = new URL(signInUrl(config, here), page);
+  if (target.origin !== page.origin) {
+    throw new Error("the host's sign-in is not on this portal's origin: " + config.signIn);
+  }
+  return target.href;
+}
+
+/** Sends the browser to the host's sign-in; the Leaving to throw while it goes. */
+function leaveForSignIn(config) {
+  window.location.assign(signInTarget(config));
+  return new Leaving("signed out");
 }
 
 /** The answers that mean the sign-in or its API cannot be reached now, not that the person is refused: said in words, never navigated on. */
@@ -44,7 +63,7 @@ export class Leaving extends Error {
   }
 }
 
-if (typeof window.addEventListener === "function") {
+if (typeof globalThis.window?.addEventListener === "function") {
   window.addEventListener("unhandledrejection", (event) => {
     if (event.reason instanceof Leaving) event.preventDefault();
   });
@@ -63,8 +82,7 @@ export async function getJson(path) {
   const config = await host();
   const response = await fetch(path, { headers: { Accept: "application/json" }, credentials: "same-origin" });
   if (response.status === 401) {
-    window.location.assign(signInUrl(config));
-    throw new Leaving("signed out");
+    throw leaveForSignIn(config);
   }
   if (response.status === 403) {
     window.location.assign(FORBIDDEN_PAGE);
@@ -108,8 +126,7 @@ export async function callJson(path, { method = "GET", body } = {}) {
     method, headers, credentials: "same-origin", body: body === undefined ? undefined : JSON.stringify(body),
   });
   if (response.status === 401) {
-    window.location.assign(signInUrl(config));
-    throw new Leaving("signed out");
+    throw leaveForSignIn(config);
   }
   const text = await response.text();
   let parsed = null;

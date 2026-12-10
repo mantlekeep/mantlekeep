@@ -20,7 +20,8 @@ import org.springframework.web.util.HtmlUtils;
  * ({@code /shell/<version>/}, kept a year by the browser: {@link ShellFilesConfiguration}); under an edge's subpath
  * (the request's context path, e.g. {@code /alpha}) every same-origin address in them — the shell's files,
  * the home link — moves under it too. A page that names the portal it is refused or served in ({@code <!--in-portal-->})
- * gets this portal's label there. {@code host.json} is written from settings, not packaged ({@link ShellHost}).
+ * gets this portal's label there. Each names the default wordmark ({@link ShellSettings#DEFAULT_BRAND}) where it names
+ * the deployment, and gets this deployment's there. {@code host.json} is written from settings, not packaged ({@link ShellHost}).
  */
 @Component
 public class HostedShellPages {
@@ -38,11 +39,12 @@ public class HostedShellPages {
     private final Map<String, String> files;
     private final ShellVersion version;
 
-    public HostedShellPages(PortalLook look, ShellVersion version) {
+    public HostedShellPages(PortalLook look, ShellSettings settings, ShellVersion version) {
         this.version = version;
         String inPortal = " in " + HtmlUtils.htmlEscape(look.label());
-        this.files = Stream.of(PORTAL, SIGN_OUT, FORBIDDEN)
-                .collect(Collectors.toUnmodifiableMap(name -> name, name -> read(name).replace(IN_PORTAL, inPortal)));
+        String brand = HtmlUtils.htmlEscape(settings.brand());
+        this.files = Stream.of(PORTAL, SIGN_OUT, FORBIDDEN).collect(Collectors.toUnmodifiableMap(name -> name,
+                name -> read(name).replace(IN_PORTAL, inPortal).replace(ShellSettings.DEFAULT_BRAND, brand)));
     }
 
     /** A hosted page for a portal reached under {@code contextPath} ("" when direct). */

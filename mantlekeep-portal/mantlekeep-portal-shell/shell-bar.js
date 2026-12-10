@@ -16,7 +16,7 @@ class MantleShellBar extends HTMLElement {
     this.bar = element("header", { class: "bar", part: "bar" });
     root.append(this.bar);
     onThemeChange((theme) => this.paintTheme(theme));
-    this.refresh();
+    this.refresh().catch(reportError); // refresh() paints a bar with no person when the host does not answer
   }
 
   /** Reads the person and the nav again (the shell calls this on the `apps` event). */
@@ -27,7 +27,8 @@ class MantleShellBar extends HTMLElement {
     try {
       config = await host();
       [person, nav] = await Promise.all([getJson(config.me), getJson(config.nav)]);
-    } catch (unavailable) {
+    } catch {
+      // The host or its API did not answer: the bar still paints, with no person and no apps.
       this.render(config, null, null);
       return;
     }
@@ -37,7 +38,7 @@ class MantleShellBar extends HTMLElement {
 
   /** The pushed theme: the shadow root's tokens follow the host attribute. */
   paintTheme(theme) {
-    this.setAttribute("data-theme", theme);
+    this.dataset.theme = theme;
     if (!this.theme) return;
     this.theme.replaceChildren(theme === "light" ? "☀" : "☾");
     this.theme.setAttribute("aria-label", theme === "light" ? "Switch to dark theme" : "Switch to light theme");
@@ -45,14 +46,14 @@ class MantleShellBar extends HTMLElement {
 
   /** The host's `home` is the portal's root, under an edge's subpath when there is one; "/" when not named. */
   render(config, person, nav) {
-    const brand = config?.brand ?? "MANTLE";
+    const brand = config?.brand ?? "MantleKeep";
     const home = element("a", { class: "home", href: isSafeHref(config?.home) ? config.home : "/" },
       element("span", { class: "mark", "aria-hidden": "true" }),
       element("span", { class: "brand" }, brand),
       nav ? element("span", { class: "portal" }, nav.portal.label) : "");
     this.theme = element("button", { class: "icon", type: "button" });
     this.theme.addEventListener("click", toggleTheme);
-    this.paintTheme(this.getAttribute("data-theme"));
+    this.paintTheme(this.dataset.theme);
     const parts = [home, element("span", { class: "spacer" })];
     if (nav) parts.push(appSwitcher(nav));
     parts.push(this.theme);

@@ -20,29 +20,29 @@ export function onPhoneChange(callback) {
 /** The remembered state, or wide; 0.5.0's "narrow"/"wide" values still read. */
 export function railState() {
   let chosen = null;
-  try { chosen = localStorage.getItem(RAIL_KEY); } catch (storageBlocked) { /* follow the default */ }
+  try { chosen = localStorage.getItem(RAIL_KEY); } catch { /* storage blocked: follow the default */ }
   return RAIL_STATES.includes(chosen) ? chosen : "wide";
 }
 
 export function rememberRail(state) {
-  try { localStorage.setItem(RAIL_KEY, state); } catch (storageBlocked) { /* this page only */ }
+  try { localStorage.setItem(RAIL_KEY, state); } catch { /* storage blocked: this page only */ }
 }
 
 /** Applies a state to the host and remembers it. */
 export function applyRail(host, state) {
   const chosen = RAIL_STATES.includes(state) ? state : "wide";
-  host.setAttribute("data-rail", chosen);
+  host.dataset.rail = chosen;
   rememberRail(chosen);
   return chosen;
 }
 
 /** The drawer (phone): open or closed, never remembered — a page starts with its content, not its menu. */
 export function setDrawer(host, open) {
-  host.setAttribute("data-drawer", open ? "open" : "closed");
+  host.dataset.drawer = open ? "open" : "closed";
 }
 
 export function drawerOpen(host) {
-  return host.getAttribute("data-drawer") === "open";
+  return host.dataset.drawer === "open";
 }
 
 /** The words on the rail's own buttons for a state. */

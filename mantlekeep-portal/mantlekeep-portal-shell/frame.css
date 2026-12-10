@@ -160,7 +160,7 @@ a.crumb:hover,a.crumb:focus-visible{color:var(--brand-text);background:var(--bra
 ::slotted([slot="note"]){flex:1 1 12rem;font-size:12px;font-weight:400;letter-spacing:0;color:var(--brand-muted)}
 /* The live sentence ("live — read as alice, 4 records") is the deaf reader's: it wraps, never an ellipsis. A <nav>
    lens in the same slot is left alone. */
-::slotted(span[slot="note"]){min-width:0;overflow-wrap:anywhere}
+::slotted(span[slot="note"]),::slotted(output[slot="note"]){min-width:0;overflow-wrap:anywhere}
 .slot__body{padding:20px}
 
 /* ── status line: who the shell resolved, and whether it is live ── */

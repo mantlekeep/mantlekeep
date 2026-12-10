@@ -48,7 +48,17 @@ test("a 401 sends the browser to the sign-in with the page to return to", async 
   const assigned = browser({ "/api/shell/me": 401 });
   const { getJson } = await freshHost();
   await assert.rejects(getJson("/api/shell/me"), /signed out/);
-  assert.deepEqual(assigned, ["/cobalt/api/login?to=%2Fcobalt%2Fscreens%2Fapps%2F%3Fscope%3Dpayments"]);
+  assert.deepEqual(assigned, ["http://localhost/cobalt/api/login?to=%2Fcobalt%2Fscreens%2Fapps%2F%3Fscope%3Dpayments"]);
+});
+
+test("a sign-in that is not on the page's own origin is refused, and the browser goes nowhere", async () => {
+  for (const signIn of ["https://elsewhere.example/login", "//elsewhere.example/login", "javascript:alert(1)"]) {
+    const assigned = browser({ "/api/shell/me": 401, "/cobalt/apps/apps/api/admissions": 401 }, { ...HOST, signIn });
+    const { getJson, callJson } = await freshHost();
+    await assert.rejects(getJson("/api/shell/me"), /not on this portal's origin/, signIn);
+    await assert.rejects(callJson("api/admissions"), /not on this portal's origin/, signIn);
+    assert.deepEqual(assigned, [], signIn + ": never navigated to");
+  }
 });
 
 test("a 403 goes to the not-open-to-you page, never a retry", async () => {

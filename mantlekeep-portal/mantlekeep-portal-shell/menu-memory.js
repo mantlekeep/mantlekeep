@@ -10,16 +10,16 @@ const KEY = PREFIX + new URL("host.json", import.meta.url).pathname;
 export function recall() {
   try {
     const memory = JSON.parse(sessionStorage.getItem(KEY) ?? "null");
-    return memory && memory.config && memory.person && memory.nav ? memory : null;
-  } catch (unavailable) {
-    return null;
+    return memory?.config && memory.person && memory.nav ? memory : null;
+  } catch {
+    return null; // refused or unreadable: the page reads the portal first, as with no memory
   }
 }
 
 export function remember(config, person, nav) {
   try {
     sessionStorage.setItem(KEY, JSON.stringify({ config, person, nav }));
-  } catch (unavailable) {
+  } catch {
     // Full or refused: the next page reads the portal first, as it would without a memory.
   }
 }
@@ -28,7 +28,7 @@ export function remember(config, person, nav) {
 export function forget() {
   try {
     for (const key of Object.keys(sessionStorage)) if (key.startsWith(PREFIX)) sessionStorage.removeItem(key);
-  } catch (unavailable) {
+  } catch {
     // Nothing was stored.
   }
 }

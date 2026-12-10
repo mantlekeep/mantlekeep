@@ -63,7 +63,7 @@ class MantleShell extends HTMLElement {
     this.menu = element("button", { class: "top__menu", type: "button", "aria-expanded": "false" },
       element("span", { "aria-hidden": "true" }, "☰"), this.menuWord);
     this.menu.addEventListener("click", () => (isPhone() ? this.toggleDrawer(!drawerOpen(this)) : this.setRail("wide")));
-    onPhoneChange((phone) => { this.menuWord.textContent = phone ? (drawerOpen(this) ? "close menu" : "menu") : "show the rail"; });
+    onPhoneChange((phone) => { this.menuWord.textContent = this.menuWords(phone); });
     root.append(skip, this.banner,
       element("div", { class: "top" }, this.menu, this.crumbs, element("span", { class: "top__spacer" }), governance("gov")),
       element("div", { class: "frame" }, this.rail, this.panes),
@@ -72,18 +72,18 @@ class MantleShell extends HTMLElement {
         element("span", {}, "signed in as ", this.who),
         governance("status__gov"),
         modeButton));
-    this.setAttribute("data-rail", railState());
+    this.dataset.rail = railState();
     setDrawer(this, false);
     this.panes.addEventListener("click", () => { if (drawerOpen(this)) this.toggleDrawer(false); });
     window.addEventListener("keydown", (event) => { if (event.key === "Escape" && drawerOpen(this)) this.toggleDrawer(false); });
     onThemeChange((theme) => {
-      this.setAttribute("data-theme", theme);
+      this.dataset.theme = theme;
       this.mode.textContent = theme;
     });
     // The rail this tab drew last, at once: the portal is asked next, and only a difference is redrawn.
     const memory = recall();
     if (memory) this.paint(memory.config, memory.person, memory.nav);
-    this.start();
+    this.start().catch(reportError); // start() says a failure to reach the host in words; anything else is a bug
     hintWideTables(this);
   }
 
@@ -91,6 +91,12 @@ class MantleShell extends HTMLElement {
   setRail(state) {
     const chosen = applyRail(this, state);
     this.rail.querySelector(".rail__toggles")?.replaceWith(toggles(chosen, (next) => this.setRail(next)));
+  }
+
+  /** The menu button's words: on a phone it opens or closes the drawer; on a desk it brings a hidden rail back. */
+  menuWords(phone) {
+    if (!phone) return "show the rail";
+    return drawerOpen(this) ? "close menu" : "menu";
   }
 
   toggleDrawer(open) {
@@ -105,8 +111,8 @@ class MantleShell extends HTMLElement {
     let config;
     try {
       config = await host();
-    } catch (unavailable) {
-      if (!this.railBuilt) this.paintFrame({ brand: "MANTLE" }, null, null);
+    } catch {
+      if (!this.railBuilt) this.paintFrame({ brand: "MantleKeep" }, null, null);
       this.showConnection("can't reach the portal host — retrying", "warn");
       setTimeout(() => this.start(), RETRY_HOST_MS);
       return;
@@ -128,9 +134,9 @@ class MantleShell extends HTMLElement {
     let nav = null;
     try {
       [person, nav] = await Promise.all([getJson(config.me), getJson(config.nav)]);
-    } catch (unavailable) {
+    } catch (error) {
       // The chrome still paints: a page with no nav is better than no page.
-      if (unavailable.name === "SignInUnavailable") {
+      if (error.name === "SignInUnavailable") {
         this.paintFrame(config, null, null);
         this.showConnection("sign-in unavailable — retrying", "warn");
         setTimeout(() => this.refresh(config), RETRY_HOST_MS);
@@ -166,7 +172,7 @@ class MantleShell extends HTMLElement {
       this.banner.replaceChildren(element("span", { class: "env__name" }, banner.name), element("span", { class: "env__note" }, banner.label));
     }
     this.panes.className = layoutOf(config.layout) === "task" ? "panes panes--task" : "panes";
-    this.setAttribute("data-layout", layoutOf(config.layout));
+    this.dataset.layout = layoutOf(config.layout);
     const path = window.location.pathname;
     const search = window.location.search;
     const home = isSafeHref(config.home) ? config.home : "/";
@@ -175,8 +181,10 @@ class MantleShell extends HTMLElement {
     if (this.railBuilt && nav) {
       this.rail.querySelector(".rail__links").replaceChildren(...links(nav, path, search));
     } else {
-      this.rail.replaceWith(this.rail = rail({ brand: config.brand, home, person, nav, path, search,
-        state: this.getAttribute("data-rail"), onState: (state) => this.setRail(state) }));
+      const built = rail({ brand: config.brand, home, person, nav, path, search,
+        state: this.dataset.rail, onState: (state) => this.setRail(state) });
+      this.rail.replaceWith(built);
+      this.rail = built;
       this.railBuilt = Boolean(person && nav);
     }
     this.who.textContent = person ? person.username : "nobody: the host did not say";

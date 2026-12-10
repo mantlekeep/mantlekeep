@@ -72,9 +72,14 @@ function icon(node, depth) {
     glyph ? node.glyph : "·");
 }
 
+function kindWord(node) {
+  if (node.kind === "instance") return KIND_WORDS.instance;
+  return node.kind === "app" && node.opens ? KIND_WORDS.app : null;
+}
+
 /** The label, with the kind said in words beneath it for an instance ("instance") or a registered team app ("app"). */
 function stack(node, label) {
-  const word = node.kind === "instance" ? KIND_WORDS.instance : node.kind === "app" && node.opens ? KIND_WORDS.app : null;
+  const word = kindWord(node);
   if (!word) return label;
   const title = node.kind === "instance" ? "another " + (node.instanceOf ?? "deployment") + ", pointed at something else"
     : "a registered app: opens it";

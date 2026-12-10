@@ -6,14 +6,14 @@ const osPrefersLight = window.matchMedia("(prefers-color-scheme: light)");
 
 /** "light" or "dark": the person's choice, else the OS. */
 export function currentTheme() {
-  const chosen = document.documentElement.getAttribute("data-theme");
+  const chosen = document.documentElement.dataset.theme;
   if (chosen === "light" || chosen === "dark") return chosen;
   return osPrefersLight.matches ? "light" : "dark";
 }
 
 export function setTheme(theme) {
-  document.documentElement.setAttribute("data-theme", theme);
-  try { localStorage.setItem(STORAGE_KEY, theme); } catch (storageBlocked) { /* this page only */ }
+  document.documentElement.dataset.theme = theme;
+  try { localStorage.setItem(STORAGE_KEY, theme); } catch { /* storage blocked: this page only */ }
   window.dispatchEvent(new CustomEvent(CHANGED, { detail: theme }));
 }
 
@@ -29,7 +29,7 @@ export function onThemeChange(listener) {
   window.addEventListener("storage", (event) => {
     if (event.key !== STORAGE_KEY) return;
     if (event.newValue === "light" || event.newValue === "dark") {
-      document.documentElement.setAttribute("data-theme", event.newValue);
+      document.documentElement.dataset.theme = event.newValue;
     }
     tell();
   });

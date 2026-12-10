@@ -37,6 +37,29 @@
   --state-critical-wash: #2e1214 !important;
   --state-unknown-wash: #1a1f24 !important;
   color-scheme: dark;
+
+  /* The 0.2/0.3 names, kept so a page written against them still renders (deprecated: use the two scales). */
+  --bg: var(--brand-canvas);
+  --bg-2: var(--brand-raised);
+  --panel: var(--brand-surface);
+  --panel-2: var(--brand-canvas);
+  --ink: var(--brand-text);
+  --muted: var(--brand-muted);
+  --line: var(--brand-line);
+  --line-soft: var(--brand-line);
+  --accent: var(--brand-accent);
+  --accent-2: var(--brand-focus);
+  --ok: var(--state-ok);
+  --amber: var(--state-warn);
+  --fail: var(--state-critical);
+  --purple: var(--brand-accent);
+  --idle: var(--state-unknown);
+  --glow: var(--brand-accent);
+  --glow-soft: 0 0 0 1px var(--brand-line);
+  --shadow: 0 1px 2px var(--brand-shadow), 0 8px 24px var(--brand-shadow);
+  --radius: 12px;
+  --grid: transparent;
+  --on-accent: var(--brand-accent-ink);
 }
 
 /* Light: the OS asks for it and the person has not chosen dark, or the person chose light. */
@@ -63,29 +86,4 @@
   --state-ok-wash: #e6f4ec !important; --state-warn-wash: #fdf3e0 !important;
   --state-critical-wash: #fdeaea !important; --state-unknown-wash: #eef1f4 !important;
   color-scheme: light;
-}
-
-/* The 0.2/0.3 names, kept so a page written against them still renders (deprecated: use the two scales). */
-:root, :host {
-  --bg: var(--brand-canvas);
-  --bg-2: var(--brand-raised);
-  --panel: var(--brand-surface);
-  --panel-2: var(--brand-canvas);
-  --ink: var(--brand-text);
-  --muted: var(--brand-muted);
-  --line: var(--brand-line);
-  --line-soft: var(--brand-line);
-  --accent: var(--brand-accent);
-  --accent-2: var(--brand-focus);
-  --ok: var(--state-ok);
-  --amber: var(--state-warn);
-  --fail: var(--state-critical);
-  --purple: var(--brand-accent);
-  --idle: var(--state-unknown);
-  --glow: var(--brand-accent);
-  --glow-soft: 0 0 0 1px var(--brand-line);
-  --shadow: 0 1px 2px var(--brand-shadow), 0 8px 24px var(--brand-shadow);
-  --radius: 12px;
-  --grid: transparent;
-  --on-accent: var(--brand-accent-ink);
 }

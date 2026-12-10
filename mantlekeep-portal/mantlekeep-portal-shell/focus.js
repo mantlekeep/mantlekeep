@@ -11,23 +11,23 @@ function key(path) {
 
 /** Whether this page was left in full screen. */
 export function focusRemembered(path) {
-  try { return localStorage.getItem(key(path)) === "on"; } catch (storageBlocked) { return false; }
+  try { return localStorage.getItem(key(path)) === "on"; } catch { return false; } // storage blocked: not remembered
 }
 
 export function rememberFocus(path, on) {
   try {
     if (on) localStorage.setItem(key(path), "on");
     else localStorage.removeItem(key(path));
-  } catch (storageBlocked) { /* this page only */ }
+  } catch { /* storage blocked: this page only */ }
 }
 
 export function inFocus(host) {
-  return host.getAttribute("data-focus") === "true";
+  return host.dataset.focus === "true";
 }
 
 /** Puts the host in or out of full screen, says so on the button, and remembers it for this page. */
 export function setFocus(host, button, path, on) {
-  host.setAttribute("data-focus", on ? "true" : "false");
+  host.dataset.focus = on ? "true" : "false";
   button.setAttribute("aria-pressed", String(on));
   button.replaceChildren(element("span", { class: "focus__icon", "aria-hidden": "true" }, on ? "⤡" : "⤢"),
     element("span", { class: "focus__label" }, on ? "exit full screen" : "full screen"));

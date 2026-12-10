@@ -84,7 +84,7 @@ a{color:var(--brand-accent)}
 .table td{padding:6px 8px;border-bottom:1px solid var(--brand-line);vertical-align:baseline;white-space:nowrap}
 .table tbody tr:last-child td{border-bottom:0}
 .table th.num,.table td.num{text-align:right}
-.table td.wrap{white-space:normal}
+.table td.wrap{white-space:normal;min-width:16rem}
 /* A flagged row carries a bar on its first cell. Unknown and critical: the same bar. */
 .table tr.flag--ok>td:first-child{border-left:3px solid var(--state-ok)}
 .table tr.flag--warn>td:first-child{border-left:3px solid var(--state-warn)}
@@ -127,7 +127,7 @@ a{color:var(--brand-accent)}
 .form{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:12px 16px;align-items:baseline;margin:0}
 .form label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--brand-muted)}
 .form .note{margin:-6px 0 0;grid-column:2}
-.input,.select{font:inherit;color:var(--brand-text);background:var(--brand-surface);border:1px solid var(--brand-line);border-radius:6px;padding:6px 10px;min-width:0;max-width:28rem}
+.input,.select{font:inherit;color:var(--brand-text);background:var(--brand-surface);border:1px solid var(--brand-line);border-radius:6px;padding:6px 10px;width:100%;min-width:0;max-width:28rem}
 .input--warn,.select--warn{border-color:var(--state-warn);border-width:2px}
 .input--critical,.select--critical{border-color:var(--state-critical);border-width:2px}
 .input--unknown,.select--unknown{border-color:var(--state-unknown);border-width:2px}
@@ -145,7 +145,6 @@ a{color:var(--brand-accent)}
 .scroll{overflow-x:auto;max-width:100%;overscroll-behavior-x:contain}
 .scroll[data-overflow]:not([data-at-end]){mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent)}
 .note.scroll__hint{margin:0}
-.table td.wrap{min-width:16rem}
 .table td>details{white-space:normal}
 /* The lens (Go's bars.css "show me"): a segmented control of LINKS, so a choice is a navigation in the URL. */
 .views{display:flex;align-items:center;gap:8px}
@@ -160,7 +159,6 @@ body.alone>.card>.card__title{font-size:20px;line-height:1.25;letter-spacing:-.0
 .callout strong{display:block;margin-bottom:2px;color:var(--brand-text)}
 .callout:first-child{margin-top:0}
 .stack>h2{margin:0;font-size:13px;font-weight:600;color:var(--brand-text)}
-.input,.select{width:100%}
 pre.document{margin:0;padding:12px 16px;border:1px solid var(--brand-line);border-radius:8px;font:12px/1.45 var(--brand-font);white-space:pre-wrap;overflow-wrap:anywhere}
 details.disclosure>summary{cursor:pointer;color:var(--brand-accent);font-weight:600;padding:4px 0}
 .form .wide,.form>.button{grid-column:1/-1;justify-self:start}

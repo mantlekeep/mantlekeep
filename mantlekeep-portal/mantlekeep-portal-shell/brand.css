@@ -1,5 +1,5 @@
 /* brand.css: the deployment's palette, loaded after tokens.css by every shell page and shadow root. This file is
-   the DEFAULT, and it is empty on purpose: the default brand is MANTLE, whose colours are tokens.css.
+   the DEFAULT, and it is empty on purpose: the default palette is the shell's own, whose colours are tokens.css.
 
    A host serves its own brand.css at the same path instead (the portal BFF: mantle.portal.shell.brand-css, a
    file the deployment owns and an upgrade never overwrites). It redefines --brand-* only, never --state-*, the

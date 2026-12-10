@@ -13,8 +13,8 @@ export function hintWideTables(page) {
     const hint = scroller.previousElementSibling?.classList.contains("scroll__hint") ? scroller.previousElementSibling : null;
     if (wider && !hint) scroller.before(element("p", { class: "note scroll__hint" }, SCROLL_HINT));
     if (!wider && hint) hint.remove();
-    if (wider) scroller.setAttribute("data-overflow", "true");
-    else scroller.removeAttribute("data-overflow");
+    if (wider) scroller.dataset.overflow = "true";
+    else delete scroller.dataset.overflow;
     scroller.toggleAttribute("data-at-end", wider && scroller.scrollLeft + scroller.clientWidth >= scroller.scrollWidth - 1);
   };
   const sizes = new ResizeObserver((entries) => entries.forEach((entry) => measure(entry.target)));

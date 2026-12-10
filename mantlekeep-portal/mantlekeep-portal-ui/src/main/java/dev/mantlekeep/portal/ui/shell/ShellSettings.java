@@ -13,7 +13,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  * layout, and the brand's palette file. Deployment state, the same for everybody: never a viewer's choice and
  * never a page's.
  *
- * @param brand            the wordmark (MANTLE unless the deployment names another)
+ * @param brand            the wordmark ({@value #DEFAULT_BRAND} unless the deployment names another)
  * @param environment      the banner; a blank name renders "environment undeclared", painted as production
  * @param crossEnvironment true for a portal that spans environments (Alpha): one banner would name only one
  * @param layout           {@code survey} (full width, the default) or {@code task} (one reading column)
@@ -23,6 +23,9 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 @ConfigurationProperties("mantlekeep.portal.shell")
 public record ShellSettings(String brand, @Nullable Environment environment, boolean crossEnvironment, String layout,
         @Nullable String brandCss) {
+
+    /** The wordmark of a deployment that names none; the packaged pages name it, and the host puts the deployment's in. */
+    public static final String DEFAULT_BRAND = "MantleKeep";
 
     /** The banner as the deployment declared it; the shell decides the tone (an unknown one is production). */
     public record Environment(String name, String tone, String label) {
@@ -34,7 +37,7 @@ public record ShellSettings(String brand, @Nullable Environment environment, boo
     }
 
     public ShellSettings {
-        brand = brand == null || brand.isBlank() ? "MANTLE" : brand.strip();
+        brand = brand == null || brand.isBlank() ? DEFAULT_BRAND : brand.strip();
         environment = environment == null ? new Environment("", "", "") : environment;
         layout = layout == null || layout.isBlank() ? "survey" : layout.strip();
         if (!layout.equals("survey") && !layout.equals("task")) {

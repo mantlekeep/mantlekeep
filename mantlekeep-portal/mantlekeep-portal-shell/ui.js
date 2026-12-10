@@ -36,11 +36,16 @@ const DEAD_AFTER_MS = 30 * 60 * 1000;
  * unknown. A reading nobody can date is not a fresh one.
  */
 export function age(observedAt, now = Date.now()) {
-  const at = observedAt ? new Date(observedAt).getTime() : NaN;
+  const at = observedAt ? new Date(observedAt).getTime() : Number.NaN;
   if (!Number.isFinite(at) || at <= 0) return { text: "age unknown", state: "unknown" };
   const elapsed = Math.max(0, now - at);
-  const state = elapsed >= DEAD_AFTER_MS ? "critical" : elapsed >= STALE_AFTER_MS ? "warn" : "ok";
-  return { text: shortDuration(elapsed) + " ago", state };
+  return { text: shortDuration(elapsed) + " ago", state: ageState(elapsed) };
+}
+
+function ageState(elapsed) {
+  if (elapsed >= DEAD_AFTER_MS) return "critical";
+  if (elapsed >= STALE_AFTER_MS) return "warn";
+  return "ok";
 }
 
 /** 42s, 7m, 3h, 3h5m, 2d: the Go shell's shortDuration. */
