@@ -12,7 +12,7 @@ module github.com/mantlekeep/mantlekeep/tools
 //
 // This module is deliberately separate from every published module: it exists only to
 // build binaries, and nothing here may ever reach a consumer's dependency graph.
-go 1.26.6
+go 1.26.12
 
 tool (
 	github.com/securego/gosec/v2/cmd/gosec

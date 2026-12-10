@@ -17,6 +17,11 @@ bare version numbers — one version described everything then.
 
 ## [Unreleased]
 
+### Security
+
+`github.com/klauspost/compress` moves from v1.18.5 to v1.20.2: govulncheck reports GO-2026-6865 as reachable from this
+module's code at v1.18.5. No API change.
+
 ### Changed — requires mantlekeep-control v0.5.0
 
 The sibling pin moves from v0.4.1 to the newest released control. Nothing here uses the new

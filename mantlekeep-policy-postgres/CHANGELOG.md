@@ -21,6 +21,11 @@ independently. Format: [Keep a Changelog](https://keepachangelog.com); versionin
 
 ## [Unreleased]
 
+### Security
+
+`golang.org/x/text` moves from v0.39.0 to v0.41.0: govulncheck reports GO-2026-6629 as reachable from this
+module's code at v0.39.0. No API change.
+
 ### Changed — requires mantlekeep-control v0.5.0
 
 The sibling pin moves from v0.4.1 to the newest released control. Nothing here uses the new

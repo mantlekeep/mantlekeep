@@ -27,7 +27,7 @@ env:
   # Pinned to the exact patched toolchain, not a floating "1.26.x": go1.26.6 clears the crypto/tls,
   # net/http and encoding/asn1 stdlib advisories (GO-2026-6090/6089/5972/5856) that govulncheck flags
   # on 1.26.4. Bump this in lockstep with mantlekeep-control/go.mod's `go` directive on the next CVE.
-  GO_VERSION: "1.26.6"
+  GO_VERSION: "1.26.12"
   # Pinned so a toolchain bump is a reviewed commit, not a silent change in what clippy accepts —
   # a new stable can add lints that red this gate with no code change. Raise it deliberately.
   RUST_VERSION: "1.96.1"
