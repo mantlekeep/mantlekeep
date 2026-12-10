@@ -33,6 +33,8 @@ test("sign-in comes back to the page the person was on, when the host takes a re
   const { signInUrl } = await freshHost();
   assert.equal(signInUrl(HOST), "/cobalt/api/login?to=%2Fcobalt%2Fscreens%2Fapps%2F%3Fscope%3Dpayments");
   assert.equal(signInUrl({ ...HOST, signInReturn: undefined }), "/cobalt/api/login", "a host with no return path is sent plain");
+  assert.equal(signInUrl(HOST, { pathname: "//elsewhere.example/x", search: "" }), "/cobalt/api/login",
+    "a page path that names another host is never sent back");
 });
 
 test("a screen's relative api/ address moves from its page to the API of its own id", async () => {

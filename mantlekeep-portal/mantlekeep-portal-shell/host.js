@@ -23,10 +23,14 @@ export function host() {
   return hostPromise;
 }
 
-/** The host's sign-in, coming back to this page after it when the host takes a return path. */
+/**
+ * The host's sign-in, coming back to this page after it when the host takes a return path. Only a path on this site is
+ * sent back: one that is not ("//host/...") is left out and the sign-in is sent plain.
+ */
 export function signInUrl(config, here = window.location) {
-  if (!config.signInReturn) return config.signIn;
-  const back = config.signInReturn + "=" + encodeURIComponent(here.pathname + here.search);
+  const page = here.pathname + here.search;
+  if (!config.signInReturn || !page.startsWith("/") || page.startsWith("//")) return config.signIn;
+  const back = config.signInReturn + "=" + encodeURIComponent(page);
   return config.signIn + (config.signIn.includes("?") ? "&" : "?") + back;
 }
 
