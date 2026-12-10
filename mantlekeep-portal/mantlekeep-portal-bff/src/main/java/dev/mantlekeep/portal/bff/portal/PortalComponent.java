@@ -24,7 +24,7 @@ public record PortalComponent(String appId, String label, List<String> roles, Li
         @Nullable String glyph, @Nullable String summary, @Nullable String instanceOf, @Nullable String scope,
         @Nullable String opens, boolean bundle) {
 
-    private static final Pattern SAFE_PATH = Pattern.compile("/([A-Za-z0-9._~-]+/?)*");
+    private static final Pattern SAFE_PATH = Pattern.compile("/(?:[A-Za-z0-9._~-]+/)*[A-Za-z0-9._~-]*");
     /** How every refusal of a component's config starts: "component <app id> ...". */
     static final String REFUSAL_PREFIX = "component ";
 

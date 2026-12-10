@@ -9,7 +9,7 @@ import java.util.regex.Pattern;
  */
 public record PortalHome(String label, String path) {
 
-    private static final Pattern SAFE_PATH = Pattern.compile("/([A-Za-z0-9._~-]+/?)*");
+    private static final Pattern SAFE_PATH = Pattern.compile("/(?:[A-Za-z0-9._~-]+/)*[A-Za-z0-9._~-]*");
 
     public static final PortalHome OVERVIEW = new PortalHome("Overview", "/");
 

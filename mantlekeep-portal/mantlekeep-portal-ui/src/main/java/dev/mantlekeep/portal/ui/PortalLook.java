@@ -20,7 +20,7 @@ public record PortalLook(String label, String homePath, @Nullable String signOut
     /** The contract number every UI library release needs at least. */
     public static final int LIBRARY_NEEDS_CONTRACT = 1;
 
-    private static final Pattern SAFE_PATH = Pattern.compile("/([A-Za-z0-9._~-]+/?)*");
+    private static final Pattern SAFE_PATH = Pattern.compile("/(?:[A-Za-z0-9._~-]+/)*[A-Za-z0-9._~-]*");
     private static final Pattern ORIGIN = Pattern.compile("https?://[A-Za-z0-9.\\-\\[\\]:]+");
 
     public PortalLook {

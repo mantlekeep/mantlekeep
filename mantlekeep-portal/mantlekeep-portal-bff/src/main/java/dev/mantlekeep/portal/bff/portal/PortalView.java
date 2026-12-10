@@ -9,7 +9,7 @@ import java.util.regex.Pattern;
  */
 public record PortalView(String label, String path, List<String> roles) {
 
-    private static final Pattern SAFE_PATH = Pattern.compile("/([A-Za-z0-9._~-]+/?)*");
+    private static final Pattern SAFE_PATH = Pattern.compile("/(?:[A-Za-z0-9._~-]+/)*[A-Za-z0-9._~-]*");
 
     public PortalView {
         path = path == null || path.isBlank() ? "/" : path.strip();
