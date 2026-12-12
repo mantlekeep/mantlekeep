@@ -50,7 +50,7 @@ test("a 401 sends the browser to the sign-in with the page to return to", async 
   const assigned = browser({ "/api/shell/me": 401 });
   const { getJson } = await freshHost();
   await assert.rejects(getJson("/api/shell/me"), /signed out/);
-  assert.deepEqual(assigned, ["http://localhost/cobalt/api/login?to=%2Fcobalt%2Fscreens%2Fapps%2F%3Fscope%3Dpayments"]);
+  assert.deepEqual(assigned, ["/cobalt/api/login?to=%2Fcobalt%2Fscreens%2Fapps%2F%3Fscope%3Dpayments"], "a path on this site, never an address built from the page");
 });
 
 test("a sign-in that is not on the page's own origin is refused, and the browser goes nowhere", async () => {
@@ -65,7 +65,8 @@ test("a sign-in that is not on the page's own origin is refused, and the browser
 
 test("regression guard: whatever host.json says, only a same-origin path ever reaches location.assign", async () => {
   const bad = ["https://elsewhere.example/login", "//elsewhere.example/login", "/\\elsewhere.example/login", "\\\\elsewhere.example",
-    "javascript:alert(1)", "JaVaScRiPt:alert(1)", "data:text/html,x", "https:elsewhere.example", "http://localhost.evil.example/x"];
+    "javascript:alert(1)", "JaVaScRiPt:alert(1)", "data:text/html,x", "https:elsewhere.example", "http://localhost.evil.example/x",
+    "http://localhost/cobalt/api/login", "cobalt/api/login", ""];
   for (const signIn of bad) {
     const assigned = browser({ "/api/shell/me": 401 }, { ...HOST, signIn });
     const { getJson } = await freshHost();
@@ -75,7 +76,7 @@ test("regression guard: whatever host.json says, only a same-origin path ever re
   const assigned = browser({ "/api/shell/me": 401 }, { ...HOST, signIn: "/cobalt/api/login?x=1", signInReturn: "to" });
   const { getJson } = await freshHost();
   await assert.rejects(getJson("/api/shell/me"), /signed out/);
-  assert.deepEqual(assigned, ["http://localhost/cobalt/api/login?x=1&to=%2Fcobalt%2Fscreens%2Fapps%2F%3Fscope%3Dpayments"]);
+  assert.deepEqual(assigned, ["/cobalt/api/login?x=1&to=%2Fcobalt%2Fscreens%2Fapps%2F%3Fscope%3Dpayments"]);
 });
 
 test("a 403 goes to the not-open-to-you page, never a retry", async () => {

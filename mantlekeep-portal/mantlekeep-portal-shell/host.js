@@ -35,20 +35,16 @@ export function signInUrl(config, here = window.location) {
 }
 
 /**
- * Where a signed-out person is sent: the host's sign-in as an absolute address, refused unless it is on this page's own
- * origin. A host.json that named another site (or a javascript: address) can never send anyone there.
+ * Where a signed-out person is sent: a path on this site, which the browser resolves against this page's own origin.
+ * The portal serves its sign-in as a path (its context path + "/api/login"); anything else in host.json (another site,
+ * "//host", a backslash, a scheme such as javascript:, a relative or absolute address) is refused and goes nowhere.
  */
 export function signInTarget(config, here = window.location) {
-  const page = new URL(here.href);
-  const target = new URL(signInUrl(config, here), page);
-  if (target.origin !== page.origin) {
+  const target = signInUrl(config, here);
+  if (typeof target !== "string" || !SITE_PATH.test(target)) {
     throw new Error("the host's sign-in is not on this portal's origin: " + config.signIn);
   }
-  const path = target.pathname + target.search + target.hash;
-  if (!SITE_PATH.test(path)) {
-    throw new Error("the host's sign-in is not a path on this portal: " + config.signIn);
-  }
-  return page.origin + path; // this page's own origin, then a path that passed SITE_PATH: nothing the host wrote leads off-site
+  return target;
 }
 
 /** A path on this site: one leading "/" (never "//"), no backslash, no scheme, only address characters. */
