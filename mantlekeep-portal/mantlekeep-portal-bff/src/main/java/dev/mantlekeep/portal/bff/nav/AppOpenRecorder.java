@@ -1,5 +1,6 @@
 package dev.mantlekeep.portal.bff.nav;
 
+import dev.mantlekeep.portal.bff.logging.LogText;
 import dev.mantlekeep.portal.bff.portal.PortalAccess;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -49,7 +50,7 @@ public class AppOpenRecorder extends OncePerRequestFilter {
             try {
                 personNav.opened(person, href);
             } catch (RuntimeException failed) {
-                LOG.warn("your apps: {}'s open of {} not recorded: {}", person.getName(), href, failed.getMessage());
+                LOG.warn("your apps: {}'s open of {} not recorded: {}", LogText.of(person.getName()), LogText.of(href), LogText.of(failed.getMessage()));
             }
         }));
     }

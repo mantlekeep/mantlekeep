@@ -1,5 +1,6 @@
 package dev.mantlekeep.portal.bff.proxy;
 
+import dev.mantlekeep.portal.bff.logging.LogText;
 import dev.mantlekeep.portal.bff.apps.ChildApp;
 import dev.mantlekeep.portal.bff.childtoken.ChildTokenIssuer;
 import dev.mantlekeep.portal.bff.childtoken.ChildTokenUnavailableException;
@@ -41,7 +42,7 @@ final class ChildTokenRelay implements HandlerFilterFunction<ServerResponse, Ser
             token = issuer.accessTokenFor(child, person);
         } catch (ChildTokenUnavailableException e) {
             // The message names the child and an OAuth error code: never a token or a response body.
-            LOG.warn("child {} not called: {}", child.id(), e.getMessage());
+            LOG.warn("child {} not called: {}", child.id(), LogText.of(e.getMessage()));
             return ServerResponse.status(e.reason() == ChildTokenUnavailableException.Reason.SIGN_IN_AGAIN
                     ? HttpStatus.UNAUTHORIZED : HttpStatus.BAD_GATEWAY).build();
         }

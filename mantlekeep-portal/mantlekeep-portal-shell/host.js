@@ -44,8 +44,15 @@ export function signInTarget(config, here = window.location) {
   if (target.origin !== page.origin) {
     throw new Error("the host's sign-in is not on this portal's origin: " + config.signIn);
   }
-  return target.href;
+  const path = target.pathname + target.search + target.hash;
+  if (!SITE_PATH.test(path)) {
+    throw new Error("the host's sign-in is not a path on this portal: " + config.signIn);
+  }
+  return page.origin + path; // this page's own origin, then a path that passed SITE_PATH: nothing the host wrote leads off-site
 }
+
+/** A path on this site: one leading "/" (never "//"), no backslash, no scheme, only address characters. */
+const SITE_PATH = /^\/(?![/\\])[A-Za-z0-9\-._~!$&'()*+,;=:@%/?#[\]]*$/;
 
 /** Sends the browser to the host's sign-in; the Leaving to throw while it goes. */
 function leaveForSignIn(config) {

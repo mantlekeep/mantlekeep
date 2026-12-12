@@ -42,7 +42,7 @@ public class DatabaseSchemaCheck implements InitializingBean {
             return;
         }
         List<String> missing = TABLES.stream()
-                .filter(table -> jdbc.queryForObject("SELECT to_regclass(?) IS NULL", Boolean.class, table))
+                .filter(table -> Boolean.TRUE.equals(jdbc.queryForObject("SELECT to_regclass(?) IS NULL", Boolean.class, table)))
                 .map(table -> "table " + table)
                 .collect(Collectors.toCollection(ArrayList::new));
         if (!missing.contains("table portal_shell_event") && !Boolean.TRUE.equals(jdbc.queryForObject(

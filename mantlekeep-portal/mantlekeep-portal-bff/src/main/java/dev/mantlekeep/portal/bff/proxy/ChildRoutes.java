@@ -1,5 +1,6 @@
 package dev.mantlekeep.portal.bff.proxy;
 
+import dev.mantlekeep.portal.bff.logging.LogText;
 import static org.springframework.cloud.gateway.server.mvc.filter.BeforeFilterFunctions.stripPrefix;
 import static org.springframework.cloud.gateway.server.mvc.filter.BeforeFilterFunctions.uri;
 import static org.springframework.cloud.gateway.server.mvc.handler.GatewayRouterFunctions.route;
@@ -128,7 +129,7 @@ public class ChildRoutes {
 
     /** The cause is logged (class and message only: never a header or body), the browser gets a bare 502. */
     private static ServerResponse badGateway(ChildApp app, Throwable error) {
-        LOG.warn("child {} unreachable: {}: {}", app.id(), error.getClass().getSimpleName(), error.getMessage());
+        LOG.warn("child {} unreachable: {}: {}", app.id(), error.getClass().getSimpleName(), LogText.of(error.getMessage()));
         return ServerResponse.status(HttpStatus.BAD_GATEWAY).build();
     }
 }

@@ -47,7 +47,11 @@ public record PortalNav(Portal portal, @Nullable PortalLink switchTo, List<Compo
 
     public record Home(String label, String href) {}
 
-    public record Component(String appId, String label, List<View> views) {}
+    public record Component(String appId, String label, List<View> views) {
+        public Component {
+            views = views == null ? List.of() : List.copyOf(views);
+        }
+    }
 
     public record View(String label, String href) {}
 }

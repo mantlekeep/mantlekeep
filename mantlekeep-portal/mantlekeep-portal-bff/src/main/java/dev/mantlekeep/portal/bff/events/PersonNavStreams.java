@@ -1,5 +1,6 @@
 package dev.mantlekeep.portal.bff.events;
 
+import dev.mantlekeep.portal.bff.logging.LogText;
 import dev.mantlekeep.portal.bff.nav.PersonNav;
 import dev.mantlekeep.portal.bff.portal.PortalNav;
 import java.io.IOException;
@@ -46,7 +47,7 @@ public class PersonNavStreams {
             now = nav(person, browserPath);
         } catch (RuntimeException failed) {
             // The stream still opens; the first menu read that works is then sent whole, as rows added.
-            LOG.warn("live menu: {}'s menu not read at the stream's start: {}", person.getName(), failed.getMessage());
+            LOG.warn("live menu: {}'s menu not read at the stream's start: {}", LogText.of(person.getName()), LogText.of(failed.getMessage()));
             now = new PortalNav(null, null, null, null, null, null);
         }
         watches.add(new Watch(stream, person, browserPath, new AtomicReference<>(now)));
@@ -97,7 +98,7 @@ public class PersonNavStreams {
         } catch (IOException | IllegalStateException gone) {
             watches.remove(watch);
         } catch (RuntimeException failed) {
-            LOG.warn("live menu: {}'s menu not read again: {}", watch.person().getName(), failed.getMessage());
+            LOG.warn("live menu: {}'s menu not read again: {}", LogText.of(watch.person().getName()), LogText.of(failed.getMessage()));
         }
     }
 

@@ -63,6 +63,21 @@ test("a sign-in that is not on the page's own origin is refused, and the browser
   }
 });
 
+test("regression guard: whatever host.json says, only a same-origin path ever reaches location.assign", async () => {
+  const bad = ["https://elsewhere.example/login", "//elsewhere.example/login", "/\\elsewhere.example/login", "\\\\elsewhere.example",
+    "javascript:alert(1)", "JaVaScRiPt:alert(1)", "data:text/html,x", "https:elsewhere.example", "http://localhost.evil.example/x"];
+  for (const signIn of bad) {
+    const assigned = browser({ "/api/shell/me": 401 }, { ...HOST, signIn });
+    const { getJson } = await freshHost();
+    await assert.rejects(getJson("/api/shell/me"), undefined, JSON.stringify(signIn));
+    assert.deepEqual(assigned, [], JSON.stringify(signIn) + ": never navigated to");
+  }
+  const assigned = browser({ "/api/shell/me": 401 }, { ...HOST, signIn: "/cobalt/api/login?x=1", signInReturn: "to" });
+  const { getJson } = await freshHost();
+  await assert.rejects(getJson("/api/shell/me"), /signed out/);
+  assert.deepEqual(assigned, ["http://localhost/cobalt/api/login?x=1&to=%2Fcobalt%2Fscreens%2Fapps%2F%3Fscope%3Dpayments"]);
+});
+
 test("a 403 goes to the not-open-to-you page, never a retry", async () => {
   const assigned = browser({ "/api/shell/me": 403 });
   const { getJson } = await freshHost();
