@@ -1,0 +1,13 @@
+/* brand.css: the deployment's palette, loaded after tokens.css by every shell page and shadow root. This file is
+   the DEFAULT, and it is empty on purpose: the default palette is the shell's own, whose colours are tokens.css.
+
+   A host serves its own brand.css at the same path instead (the portal BFF: mantle.portal.shell.brand-css, a
+   file the deployment owns and an upgrade never overwrites). It redefines --brand-* only, never --state-*, the
+   old state aliases (--ok, --amber, --fail, --idle) or a state class (.pill--critical, ...), and the BFF refuses
+   to start with one that does: identity is the deployment's to choose; what critical looks like is not. Use tokens.css's three selectors so
+   each mode is overridden, written out in full rather than derived:
+
+     :root, :host { --brand-accent: ...; ... }                                               dark
+     @media (prefers-color-scheme: light) {
+       :root:not([data-theme="dark"]), :host(:not([data-theme="dark"])) { ... } }             light, by OS
+     :root[data-theme="light"], :host([data-theme="light"]) { ... }                           light, chosen */

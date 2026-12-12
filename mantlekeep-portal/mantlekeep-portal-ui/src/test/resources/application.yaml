@@ -1,0 +1,5 @@
+# The library's tests run as a neutral portal "alpha": the library's own settings and nothing of a real portal's.
+mantlekeep:
+  portal:
+    ui:
+      label: Alpha

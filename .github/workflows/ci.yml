@@ -260,6 +260,25 @@ jobs:
         run: mvn -B install
         working-directory: mantlekeep-spring-boot
 
+  java-portal:
+    name: java — portal framework (maven) · shell node tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v4
+        with:
+          distribution: temurin
+          java-version: "25"
+      # No database is started: the tests that need a real Postgres skip unless BFF_TEST_JDBC_URL
+      # names one (see mantlekeep-portal/README.md), so this job claims only what it checked.
+      - name: portal (maven)
+        run: mvn -B install
+        working-directory: mantlekeep-portal
+      # The shell's pure scripts, without a browser: the runner's own Node.
+      - name: shell node tests
+        run: node --test test/nav-tree.test.mjs test/component.test.mjs test/host.test.mjs
+        working-directory: mantlekeep-portal/mantlekeep-portal-shell
+
   python:
     name: python — sdk tests
     runs-on: ubuntu-latest

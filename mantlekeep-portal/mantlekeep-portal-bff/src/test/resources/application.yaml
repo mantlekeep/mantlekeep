@@ -1,0 +1,5 @@
+# The library's tests run as a neutral portal "alpha": the library's defaults, then a portal that names itself in its
+# own alpha-portal.yaml, imported after them as an app's is (an imported file wins over the file that imports it).
+spring:
+  config:
+    import: classpath:mantlekeep-portal-bff.yaml,classpath:alpha-portal.yaml

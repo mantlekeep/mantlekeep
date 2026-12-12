@@ -1,0 +1,202 @@
+/* panel.css: the vocabulary a page's CONTENT renders with, inside <mantle-shell>'s card. A port of the Go
+   shell's panel sheet, so a card is the same card in Go and in Java. It reads only the ten contract tokens; no rule
+   references both scales. Unknown is styled exactly as critical: "no reading" is an alarm, never a tasteful grey.
+   Load after tokens.css and brand.css. */
+
+/* ── the page ──────────────────────────────────────────────────────────────────────────── */
+*,*::before,*::after{box-sizing:border-box}
+html{background:var(--brand-canvas)}
+body{margin:0;background:var(--brand-canvas);color:var(--brand-text);font:13px/1.45 var(--brand-font)}
+a{color:var(--brand-accent)}
+:focus-visible{outline:2px solid var(--brand-focus);outline-offset:2px}
+
+/* ── text ────────────────────────────────────────────────────────────────────────────────── */
+.num{font-variant-numeric:tabular-nums;text-align:right;transition:none}
+.age{font-size:11px;color:var(--brand-muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.age--warn{color:var(--state-warn);font-weight:700}
+.age--critical{color:var(--state-critical);font-weight:700}
+.age--unknown{color:var(--state-unknown);font-weight:700}
+.text--ok{color:var(--state-ok)}
+.text--warn{color:var(--state-warn)}
+.text--critical{color:var(--state-critical);font-weight:700}
+.text--unknown{color:var(--state-unknown);font-weight:700}
+.muted{color:var(--brand-muted)}
+.strong{font-weight:600;color:var(--brand-text)}
+.struck{text-decoration:line-through}
+.lapsed{font-style:italic}
+.sealed{color:var(--brand-accent);font-weight:700}
+.caption{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--brand-muted)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:baseline;background:currentColor}
+.dot--ok{color:var(--state-ok)}
+.dot--warn{color:var(--state-warn)}
+.dot--critical{color:var(--state-critical)}
+.dot--unknown{color:var(--state-unknown)}
+
+/* ── marks ───────────────────────────────────────────────────────────────────────────────
+   Outlined in currentColor so ONE declaration carries the meaning. Critical and unknown share
+   the heavier outline and weight: "no reading" is an alarm, not a normal value. */
+.badge{display:inline-block;padding:0 6px;border:1px solid currentColor;border-radius:4px;font-size:11px;font-weight:600;line-height:16px;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;vertical-align:baseline;color:var(--brand-muted)}
+.badge--ok{color:var(--state-ok)}
+.badge--warn{color:var(--state-warn)}
+.badge--critical{color:var(--state-critical);border-width:2px;line-height:14px;font-weight:700}
+.badge--unknown{color:var(--state-unknown);border-width:2px;line-height:14px;font-weight:700}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border:1px solid currentColor;border-radius:999px;font-size:11px;font-weight:600;line-height:16px;white-space:nowrap;vertical-align:baseline;color:var(--brand-muted)}
+.pill--accent{color:var(--brand-accent)}
+.pill--asleep{border-style:dashed}
+.pill--ok{color:var(--state-ok)}
+.pill--warn{color:var(--state-warn)}
+.pill--critical{color:var(--state-critical);border-width:2px;line-height:14px;font-weight:700}
+.pill--unknown{color:var(--state-unknown);border-width:2px;line-height:14px;font-weight:700}
+
+/* ── layout ──────────────────────────────────────────────────────────────────────────────
+   One spacing scale, 4/8/12/16/24. Whitespace is spent on the card, never on the row. */
+.stack{display:grid;gap:16px;margin:0}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.card{padding:16px 20px;border:1px solid var(--brand-line);border-radius:12px;background:var(--brand-surface);min-width:0}
+.card__title{margin:0 0 12px;font-size:13px;font-weight:600;color:var(--brand-text)}
+.card__meta{margin:-8px 0 12px;font-size:12px;color:var(--brand-muted)}
+/* One card, several figures. A figure is a value with its label beneath and its age beside;
+   nine tiles for nine numbers is a wall, one card with nine figures is a sentence. */
+.figures{display:flex;flex-wrap:wrap;gap:12px 28px;margin:0;padding:0}
+.figure{display:flex;flex-direction:column;gap:2px;min-width:0}
+.figure__value{font-size:20px;font-weight:600;line-height:1.15;letter-spacing:-.01em;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--brand-text);transition:none}
+.figure__label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--brand-muted)}
+.figure--ok .figure__value{color:var(--state-ok)}
+.figure--warn .figure__value{color:var(--state-warn)}
+.figure--critical .figure__value{color:var(--state-critical)}
+.figure--unknown .figure__value{color:var(--state-unknown)}
+/* The teaching line: the rule this screen embodies, said once, at the bottom, in a bordered
+   note. A reader who did not know why unknown sits beside drifted learns it where it matters. */
+.teach{display:flex;gap:10px;align-items:flex-start;margin:16px 0 0;padding:12px 16px;border:1px solid var(--brand-line);border-radius:10px;font-size:12px;line-height:1.5;color:var(--brand-muted)}
+.teach::before{content:"\24D8";flex:0 0 auto;font-weight:700;color:var(--brand-accent)}
+.teach b{color:var(--brand-text);font-weight:600}
+.note{margin:12px 0 0;font-size:12px;line-height:1.45;color:var(--brand-muted)}
+.note:first-child{margin-top:0}
+.note--warn{color:var(--state-warn);font-weight:600}
+.note--critical{color:var(--state-critical);font-weight:700}
+.note--unknown{color:var(--state-unknown);font-weight:700}
+
+/* ── table ───────────────────────────────────────────────────────────────────────────────
+   Rows stay tight; the padding that makes a screen breathe belongs to the card around the
+   table. Forty rows at 6px are a screen; forty rows at 12px are a scrollbar. */
+.table{width:100%;border-collapse:collapse;font-size:12px;line-height:1.35;margin:0}
+.table th{text-align:left;font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--brand-muted);padding:6px 8px;border-bottom:1px solid var(--brand-line);white-space:nowrap}
+.table td{padding:6px 8px;border-bottom:1px solid var(--brand-line);vertical-align:baseline;white-space:nowrap}
+.table tbody tr:last-child td{border-bottom:0}
+.table th.num,.table td.num{text-align:right}
+.table td.wrap{white-space:normal;min-width:16rem}
+/* A flagged row carries a bar on its first cell. Unknown and critical: the same bar. */
+.table tr.flag--ok>td:first-child{border-left:3px solid var(--state-ok)}
+.table tr.flag--warn>td:first-child{border-left:3px solid var(--state-warn)}
+.table tr.flag--critical>td:first-child{border-left:3px solid var(--state-critical);font-weight:700}
+.table tr.flag--unknown>td:first-child{border-left:3px solid var(--state-unknown);font-weight:700}
+
+/* ── key/value, list, timeline ───────────────────────────────────────────────────────── */
+.kv{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 16px;align-items:baseline}
+.kv dt{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--brand-muted)}
+.kv dd{margin:0;min-width:0}
+.list{list-style:none;margin:0;padding:0}
+.list li{padding:6px 0;border-bottom:1px solid var(--brand-line)}
+.list li:last-child{border-bottom:0}
+.timeline{list-style:none;margin:0;padding:0 0 0 16px;border-left:2px solid var(--brand-line)}
+.timeline li{position:relative;padding:2px 0 12px 12px;line-height:1.5}
+.timeline li::before{content:"";position:absolute;left:-21px;top:8px;width:8px;height:8px;border-radius:50%;background:var(--brand-line)}
+.timeline li.timeline--failure{color:var(--state-critical);font-weight:600}
+.timeline li.timeline--failure::before{background:var(--state-critical)}
+.callout{margin:16px 0 0;padding:12px 16px;border:1px solid var(--brand-line);border-left-width:4px;border-radius:8px}
+.callout--ok{border-left-color:var(--state-ok)}
+.callout--warn{border-left-color:var(--state-warn)}
+.callout--critical{border-left-color:var(--state-critical);border-left-width:6px}
+.callout--unknown{border-left-color:var(--state-unknown);border-left-width:6px}
+/* A source that could not be read says so, loud, in the unknown state — never empty, because
+   empty reads as healthy. */
+.unreachable{margin:0;padding:12px 16px;border:2px solid var(--state-unknown);border-left-width:6px;border-radius:8px;color:var(--state-unknown);font-weight:700}
+
+/* ── the one primary action ───────────────────────────────────────────────────────────────
+   First in the reading order, a real button, with the state around it saying why it is or is
+   not available. A disabled button with no reason is a question the reader cannot answer. */
+.action{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:0 0 16px}
+.action>form{display:contents}
+.action__why{flex:1 1 16rem;min-width:0;font-size:12px;line-height:1.45;color:var(--brand-muted)}
+.button{display:inline-flex;align-items:center;gap:6px;font:inherit;font-weight:600;padding:7px 14px;border:1px solid var(--brand-line);border-radius:8px;color:var(--brand-text);background:var(--brand-surface);text-decoration:none;cursor:pointer;transition:border-color .12s ease}
+.button:hover,.button:focus-visible{border-color:var(--brand-accent)}
+.button--primary{color:var(--brand-surface);background:var(--brand-accent);border-color:var(--brand-accent)}
+.button[disabled],.button[aria-disabled="true"]{color:var(--brand-muted);background:var(--brand-surface);border-color:var(--brand-line);cursor:not-allowed}
+
+/* ── forms ───────────────────────────────────────────────────────────────────────────── */
+.form{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:12px 16px;align-items:baseline;margin:0}
+.form label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--brand-muted)}
+.form .note{margin:-6px 0 0;grid-column:2}
+.input,.select{font:inherit;color:var(--brand-text);background:var(--brand-surface);border:1px solid var(--brand-line);border-radius:6px;padding:6px 10px;width:100%;min-width:0;max-width:28rem}
+.input--warn,.select--warn{border-color:var(--state-warn);border-width:2px}
+.input--critical,.select--critical{border-color:var(--state-critical);border-width:2px}
+.input--unknown,.select--unknown{border-color:var(--state-unknown);border-width:2px}
+.select option:disabled{color:var(--state-critical)}
+.link--next{display:inline-block;margin-top:12px}
+
+/* ── the shell's additions (not in the Go sheet) ───────────────────────────────────────────
+   A wide table scrolls inside its card rather than pushing the page sideways on a phone. A backend's answer to
+   a mutation is a callout: done (ok), held for a second person (warn), refused (critical). A heading inside a
+   card is the card title's size, never a second page title. */
+/* A wide table scrolls inside its card rather than pushing the page sideways. When it is wider than the card the
+   shell (mantle-shell.js) says so in words just before it and sets data-overflow, and the cut edge fades until the
+   reader reaches the end, so a clipped column never looks like the last one. Only .wrap cells wrap, and they keep
+   16rem so a wrapped row keeps the table's rhythm. */
+.scroll{overflow-x:auto;max-width:100%;overscroll-behavior-x:contain}
+.scroll[data-overflow]:not([data-at-end]){mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent)}
+.note.scroll__hint{margin:0}
+.table td>details{white-space:normal}
+/* The lens (Go's bars.css "show me"): a segmented control of LINKS, so a choice is a navigation in the URL. */
+.views{display:flex;align-items:center;gap:8px}
+.views__seg{display:inline-flex;flex-wrap:wrap;max-width:100%;gap:2px;padding:3px;border:1px solid var(--brand-line);border-radius:9px;background:var(--brand-canvas)}
+.views__opt{font:inherit;font-size:12px;font-weight:600;padding:4px 11px;border-radius:7px;text-decoration:none;color:var(--brand-muted)}
+.views__opt:hover,.views__opt:focus-visible{color:var(--brand-text)}
+.views__opt--current,.views__opt[aria-current="page"]{color:var(--brand-text);background:var(--brand-surface);box-shadow:0 0 0 1px var(--brand-line)}
+body.alone{padding:24px 16px}
+body.alone>.card{max-width:36rem;margin:10vh auto 0}
+/* A page that stands alone (refused, signing out) has one heading: its card's title is the page title. */
+body.alone>.card>.card__title{font-size:20px;line-height:1.25;letter-spacing:-.01em}
+.callout strong{display:block;margin-bottom:2px;color:var(--brand-text)}
+.callout:first-child{margin-top:0}
+.stack>h2{margin:0;font-size:13px;font-weight:600;color:var(--brand-text)}
+pre.document{margin:0;padding:12px 16px;border:1px solid var(--brand-line);border-radius:8px;font:12px/1.45 var(--brand-font);white-space:pre-wrap;overflow-wrap:anywhere}
+details.disclosure>summary{cursor:pointer;color:var(--brand-accent);font-weight:600;padding:4px 0}
+.form .wide,.form>.button{grid-column:1/-1;justify-self:start}
+@media (max-width:40rem){
+  /* On a phone the lens is full width: one row while its tabs fit; more tabs wrap onto another row, each tab whole,
+     so a tab is never cut off past the card's edge ("Approv…") and never hidden behind a scroll. */
+  .views,.views__seg{width:100%}
+  .views__seg{display:flex;flex-wrap:wrap}
+  .views__opt{flex:1 1 auto;text-align:center;padding:8px 10px;white-space:nowrap}
+  /* Key/value is one column: a label column eating 40% of 390px leaves the value five lines of 13px. */
+  .kv{grid-template-columns:minmax(0,1fr);gap:2px}
+  .kv dd{margin-bottom:8px;overflow-wrap:anywhere}
+  .form{grid-template-columns:minmax(0,1fr);gap:4px}
+  .form .note{grid-column:1;margin:0 0 8px}
+  .form .input,.form .select{margin-bottom:8px}
+}
+/* A finger needs 44px; a mouse does not, so the Go density stays on a desk. */
+@media (pointer:coarse){
+  .button,.input,.select{min-height:44px}
+}
+
+/* ── the card fills its width ─────────────────────────────
+   The frame no longer caps the task-shaped card at 56rem: a table, a canvas or a topology uses the whole width.
+   What keeps a reading length is PROSE alone, at Go's task column (56rem): a paragraph, a note, a callout, facts
+   and a form. A .scroll, a .table, .figures and a canvas are never capped. */
+mantle-shell :is(p,.note,.teach,.callout,.unreachable,.kv,.form,.action,.timeline,.list){max-width:56rem}
+mantle-shell .scroll__hint{max-width:none}
+/* A figure may be a link (the Overview's counts lead to the page that acts on them). */
+a.figure{text-decoration:none;border-radius:8px}
+a.figure:hover .figure__label,a.figure:focus-visible .figure__label{color:var(--brand-text)}
+/* The Overview's "needs you now" rows stack on a phone (state and since, then what, then where) instead of
+   scrolling sideways: four short columns read as one card each. */
+@media (max-width:40rem){
+  .table--stack thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .table--stack tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:8px 0;border-bottom:1px solid var(--brand-line)}
+  .table--stack td{display:block;padding:0;border:0;white-space:normal}
+  .table--stack td:nth-child(1){grid-column:1}
+  .table--stack td:nth-child(4){grid-column:2;grid-row:1;text-align:right}
+  .table--stack td:nth-child(2),.table--stack td:nth-child(3){grid-column:1/-1}
+  .table--stack tr.flag--ok>td:first-child,.table--stack tr.flag--warn>td:first-child,.table--stack tr.flag--critical>td:first-child,.table--stack tr.flag--unknown>td:first-child{border-left:0}
+}

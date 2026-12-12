@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  MantleKeep portal: the Java portal framework (Maven build).
+
+    mantlekeep-portal-shell  the shell's browser files, packed into the jar at META-INF/resources/shell/ with a
+                             content-hash version at META-INF/mantle/shell-version
+    mantlekeep-portal-bff    the BFF library: sign-in, sessions and login tokens in Postgres (encrypted at rest),
+                             the proxy to each child app with its own token, the nav and the API the shell calls
+    mantlekeep-portal-ui     the UI host library: serves the shell, the portal's page and screens under a strict
+                             page policy, and forwards /api and /apps to the portal's BFF
+
+  Build:  mvn -f mantlekeep-portal/pom.xml install
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>dev.mantlekeep</groupId>
+  <artifactId>mantlekeep-portal</artifactId>
+  <!-- CI-friendly version: the ONE place the family version lives. flatten-maven-plugin resolves it into the
+       deployed poms so no raw ${revision} ever ships. -->
+  <version>${revision}</version>
+  <packaging>pom</packaging>
+
+  <name>MantleKeep portal (parent)</name>
+  <description>The MantleKeep Java portal framework: the shell, the BFF library and the UI host library.</description>
+  <url>https://github.com/mantlekeep/mantlekeep</url>
+
+  <licenses>
+    <license>
+      <name>Apache License, Version 2.0</name>
+      <url>https://www.apache.org/licenses/LICENSE-2.0.txt</url>
+    </license>
+  </licenses>
+
+  <developers>
+    <developer>
+      <id>mantlekeep</id>
+      <name>The MantleKeep Project</name>
+      <url>https://github.com/mantlekeep</url>
+    </developer>
+  </developers>
+
+  <scm>
+    <url>https://github.com/mantlekeep/mantlekeep</url>
+    <connection>scm:git:https://github.com/mantlekeep/mantlekeep.git</connection>
+  </scm>
+
+  <modules>
+    <module>mantlekeep-portal-shell</module>
+    <module>mantlekeep-portal-bff</module>
+    <module>mantlekeep-portal-ui</module>
+  </modules>
+
+  <properties>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <maven.compiler.release>25</maven.compiler.release>
+    <!-- Spring binds constructor and handler parameters by name. -->
+    <maven.compiler.parameters>true</maven.compiler.parameters>
+    <spring-boot.version>4.2.0</spring-boot.version>
+    <!-- The release train for Boot 4.2.x; 2025.1.x refuses it at startup. -->
+    <spring-cloud.version>2026.0.0</spring-cloud.version>
+    <!-- Pinned above the Boot BOM so a Boot bump cannot move them silently: every tomcat-embed-* jar and the
+         Jackson 3 BOM move together. -->
+    <tomcat.version>11.0.29</tomcat.version>
+    <jackson-bom.version>3.1.8</jackson-bom.version>
+    <revision>0.1.0</revision>
+  </properties>
+
+  <!-- The BOMs are imported for BUILD-time versions only; dependencyManagement is not transitive, so the Spring
+       dependencies stay version-less in the published poms and a consumer's own Spring Boot BOM decides them.
+       Declared first wins: the Tomcat pins and the Jackson BOM come before Spring Boot's. -->
+  <dependencyManagement>
+    <dependencies>
+      <dependency>
+        <groupId>org.apache.tomcat.embed</groupId>
+        <artifactId>tomcat-embed-core</artifactId>
+        <version>${tomcat.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.apache.tomcat.embed</groupId>
+        <artifactId>tomcat-embed-el</artifactId>
+        <version>${tomcat.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.apache.tomcat.embed</groupId>
+        <artifactId>tomcat-embed-websocket</artifactId>
+        <version>${tomcat.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>tools.jackson</groupId>
+        <artifactId>jackson-bom</artifactId>
+        <version>${jackson-bom.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+      <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-dependencies</artifactId>
+        <version>${spring-boot.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+      <dependency>
+        <groupId>org.springframework.cloud</groupId>
+        <artifactId>spring-cloud-dependencies</artifactId>
+        <version>${spring-cloud.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
+
+  <build>
+    <pluginManagement>
+      <plugins>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-compiler-plugin</artifactId>
+          <version>3.16.0</version>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-surefire-plugin</artifactId>
+          <version>3.6.1</version>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-jar-plugin</artifactId>
+          <version>3.5.1</version>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-antrun-plugin</artifactId>
+          <version>3.2.0</version>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-source-plugin</artifactId>
+          <version>3.3.1</version>
+        </plugin>
+        <plugin>
+          <groupId>org.codehaus.mojo</groupId>
+          <artifactId>exec-maven-plugin</artifactId>
+          <version>3.8.0</version>
+        </plugin>
+      </plugins>
+    </pluginManagement>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-source-plugin</artifactId>
+        <executions>
+          <execution>
+            <id>attach-sources</id>
+            <goals><goal>jar-no-fork</goal></goals>
+          </execution>
+        </executions>
+      </plugin>
+      <!-- A deployed pom must never contain a raw ${revision}; resolveCiFriendliesOnly leaves everything else as
+           authored, so the version-less Spring dependencies stay version-less. -->
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>flatten-maven-plugin</artifactId>
+        <version>1.8.0</version>
+        <configuration>
+          <updatePomFile>true</updatePomFile>
+          <flattenMode>resolveCiFriendliesOnly</flattenMode>
+        </configuration>
+        <executions>
+          <execution><id>flatten</id><phase>process-resources</phase><goals><goal>flatten</goal></goals></execution>
+          <execution><id>flatten-clean</id><phase>clean</phase><goals><goal>clean</goal></goals></execution>
+        </executions>
+      </plugin>
+      <!-- Coverage: every module with tests writes target/site/jacoco/jacoco.xml at verify. No threshold. Nothing may
+           set surefire's argLine, or the agent is lost. -->
+      <plugin>
+        <groupId>org.jacoco</groupId>
+        <artifactId>jacoco-maven-plugin</artifactId>
+        <version>0.8.16</version>
+        <executions>
+          <execution><id>jacoco-agent</id><goals><goal>prepare-agent</goal></goals></execution>
+          <execution><id>jacoco-report</id><phase>verify</phase><goals><goal>report</goal></goals></execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+
+  <distributionManagement>
+    <repository>
+      <id>github</id>
+      <name>GitHub Packages</name>
+      <url>https://maven.pkg.github.com/mantlekeep/mantlekeep</url>
+    </repository>
+  </distributionManagement>
+</project>

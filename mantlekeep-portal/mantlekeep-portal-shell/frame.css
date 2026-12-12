@@ -1,0 +1,212 @@
+/* frame.css: <mantle-shell>'s chrome, inside its shadow root: the environment banner, the top bar, the rail (a tree)
+   with its notch, the card the page sits in, and the status line. A port of the Go shell's layout and bars,
+   values verbatim (13px base, the 4/8/12/16/24 scale). It reads tokens and defines no colour of its own.
+   State lives on the host: data-rail (wide | narrow | hidden), data-drawer (phone), data-focus (full screen). */
+
+:host{
+  display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden;
+  background:var(--brand-canvas);color:var(--brand-text);font:13px/1.45 var(--brand-font);
+}
+*,*::before,*::after{box-sizing:border-box}
+a{color:var(--brand-accent)}
+:focus-visible{outline:2px solid var(--brand-focus);outline-offset:2px}
+[hidden]{display:none !important}
+/* Words a sighted reader gets from a title and a screen reader from the text: never a bare number. */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* ── environment banner: brand scale, not state. A production screen that is healthy is not an alarm. ── */
+.env{display:block;padding:6px 20px;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+.env--production{background:var(--brand-core);color:var(--brand-core-ink)}
+.env--preproduction{background:var(--brand-accent);color:var(--brand-accent-ink)}
+.env--local{background:var(--brand-raised);color:var(--brand-muted);border-bottom:1px solid var(--brand-line-strong)}
+.env__name{margin-right:12px}
+.env__note{font-size:12px;font-weight:500;letter-spacing:0;text-transform:none}
+
+/* ── top bar: where the reader is (the tree path), and what is always true ── */
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:10px 24px;background:var(--brand-raised);border-bottom:1px solid var(--brand-line)}
+/* The menu button: hidden on a desk while the rail shows; "show the rail" when it is hidden; the drawer on a phone. */
+.top__menu{display:none;align-items:center;gap:8px;min-height:32px;padding:0 10px;font:inherit;font-weight:600;color:var(--brand-text);background:none;border:1px solid var(--brand-line-strong);border-radius:8px;cursor:pointer}
+.top__menu:hover{background:var(--brand-canvas)}
+:host([data-rail="hidden"]) .top__menu{display:inline-flex}
+.crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;font-size:13px;min-width:0}
+.crumbx{display:inline-flex;align-items:center;gap:6px}
+.crumb{color:var(--brand-muted);text-decoration:none;padding:1px 6px;border-radius:6px;white-space:nowrap}
+a.crumb:hover,a.crumb:focus-visible{color:var(--brand-text);background:var(--brand-canvas)}
+.crumb--current{color:var(--brand-text);font-weight:600}
+.crumb__sep{color:var(--brand-muted);opacity:.5}
+.crumbs__more{display:none;font:inherit;color:var(--brand-muted);background:none;border:0;padding:1px 6px;border-radius:6px;cursor:pointer}
+.top__spacer{flex:1 1 auto}
+.gov{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border:1px solid currentColor;border-radius:999px;font-size:11px;font-weight:600;line-height:16px;white-space:nowrap;color:var(--brand-muted)}
+.pill--accent{color:var(--brand-accent)}
+.pill--unknown{color:var(--state-unknown);border-width:2px;line-height:14px;font-weight:700}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor}
+.dot--ok{color:var(--state-ok)}
+.dot--warn{color:var(--state-warn)}
+.dot--unknown{color:var(--state-unknown)}
+
+/* ── frame: rail + panes. One row the height of the frame, so a tall rail never pushes the status line off. ── */
+.frame{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:minmax(0,1fr);flex:1 1 auto;min-height:0}
+/* The card fills the width it is given; the task shape caps PROSE (panel.css), not the card, so tables and canvases use it. */
+.panes{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;padding:16px 20px 20px;min-height:0;overflow:hidden}
+
+/* ── the rail ── */
+.rail{--notch:12px;width:15rem;min-height:0;padding:16px 0 0;display:flex;flex-direction:column;gap:2px;background:var(--brand-raised);overflow:visible;transition:width .15s ease}
+.rail__brand{display:flex;align-items:center;gap:10px;margin:0 12px 16px;padding:4px 12px;text-decoration:none;border-radius:8px}
+.rail__mark{flex:0 0 12px;width:12px;height:12px;border-radius:3px;background:var(--brand-core)}
+.rail__wordmark{display:block;font-size:15px;font-weight:800;letter-spacing:.14em;line-height:1.1;color:var(--brand-text)}
+.rail__product{display:block;margin-top:2px;font-size:9px;font-weight:600;letter-spacing:.3em;text-transform:uppercase;color:var(--brand-muted)}
+/* The rows scroll in their own column when the rail is taller than the screen; the wordmark above and the toggles
+   and account below stay pinned. The block padding gives the notch (12px above and below the current row) room. */
+.rail__links{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:2px;padding-block:var(--notch);overflow-x:hidden;overflow-y:auto;scrollbar-width:thin}
+.rail__links>*{flex-shrink:0}
+.skip{position:absolute;left:8px;top:-100px;z-index:100;padding:8px 12px;border-radius:8px;background:var(--brand-accent);color:var(--brand-accent-ink);font-weight:700;text-decoration:none}
+.skip:focus{top:8px}
+.main:focus{outline:none}
+.main:focus-visible{outline:2px solid var(--brand-focus);outline-offset:-2px}
+.rail__group{margin:12px 24px 4px;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--brand-faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rail__link,.rail__toggle{position:relative;display:flex;align-items:center;gap:10px;margin:0 12px;padding:8px 12px;font:inherit;font-weight:500;text-align:left;text-decoration:none;color:var(--brand-muted);background:none;border:0;border-radius:8px;cursor:pointer;transition:background-color .12s ease,color .12s ease}
+.rail__link:hover,.rail__toggle:hover{color:var(--brand-text);background:var(--brand-canvas)}
+.rail__icon{flex:0 0 24px;width:24px;text-align:center;font-size:15px;line-height:1}
+.rail__label{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rail__switch{margin-top:12px;color:var(--brand-faint)}
+/* The tree: a node with children is a <details>; depth is a left inset capped at three
+   steps, so an eighth-level scope keeps the third step's inset and a 15rem rail never runs out of room. */
+.node{margin:0}
+.node>summary{list-style:none}
+.node>summary::-webkit-details-marker{display:none}
+.node__kids{display:flex;flex-direction:column;gap:2px;margin:0;padding:0}
+.rail__link[data-depth="1"]{padding-left:26px}
+.rail__link[data-depth="2"]{padding-left:40px}
+.rail__link[data-depth="3"]{padding-left:54px}
+.node__caret{flex:0 0 auto;width:12px;font-size:10px;color:var(--brand-faint)}
+.node__caret::before{content:"▸"}
+.node[open]>summary .node__caret::before{content:"▾"}
+/* A view or an app under its product: a dot where its parent had a glyph, so the column stays aligned. */
+.rail__icon--leaf{color:var(--brand-faint);font-size:13px}
+/* "instance", "app": said in words UNDER the label, 9px uppercase like the product line under the wordmark. */
+.rail__stack{flex:1 1 auto;min-width:0;display:flex;flex-direction:column}
+.rail__stack .rail__label{flex:0 0 auto}
+.rail__kind{display:block;font-size:9px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--brand-faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rail__label--link{color:inherit;text-decoration:none}
+.rail__label--link:hover{text-decoration:underline}
+/* Find an app: shown once the tree holds more than twelve leaves. A filter over labels, never a search of a backend. */
+.rail__find{margin:4px 12px 2px;display:flex}
+.rail__find input{width:100%;font:inherit;font-size:12px;color:var(--brand-text);background:var(--brand-canvas);border:1px solid var(--brand-line);border-radius:6px;padding:5px 8px;min-width:0}
+.rail__find input::placeholder{color:var(--brand-faint)}
+/* Go's badge: a count WITH words. A plain count is chrome and stays in the brand scale; only a badge that MEANS
+   something takes a state colour, so the four alarm colours keep their force. */
+.rail__badge{margin-left:auto;min-width:20px;padding:0 6px;border-radius:999px;font-size:11px;font-weight:600;line-height:18px;text-align:center;background:var(--brand-sunken);color:var(--brand-muted);font-variant-numeric:tabular-nums}
+.rail__badge--count{background:var(--brand-sunken);color:var(--brand-muted)}
+.rail__badge--ok{background:var(--state-ok-wash);color:var(--state-ok)}
+.rail__badge--warn{background:var(--state-warn-wash);color:var(--state-warn)}
+.rail__badge--critical{background:var(--state-critical-wash);color:var(--state-critical)}
+.rail__badge--unknown{background:var(--state-unknown-wash);color:var(--state-unknown)}
+.rail__toggles{margin-top:auto;display:flex;flex-direction:column;gap:2px}
+.rail__toggle{color:var(--brand-faint)}
+.rail__who{display:flex;align-items:center;gap:10px;margin:8px 12px 0;padding:12px;border-top:1px solid var(--brand-line)}
+.rail__seat{flex:0 0 28px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--brand-accent);color:var(--brand-accent-ink)}
+.rail__text{min-width:0;overflow:hidden}
+.rail__name{display:block;font-weight:600;color:var(--brand-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rail__role{display:block;font-size:11px;color:var(--brand-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rail__id{display:block;font-size:11px;color:var(--brand-muted);white-space:normal;overflow-wrap:anywhere}
+
+/* ── the active-item notch: the canvas reaching into the rail, painted with gradients, never box-shadow ── */
+.rail__link[aria-current="page"]{margin-right:0;padding-right:12px;border-radius:var(--notch) 0 0 var(--notch);background:var(--brand-canvas);color:var(--brand-text);font-weight:600}
+.rail__link[aria-current="page"]::before,.rail__link[aria-current="page"]::after{content:"";position:absolute;right:0;width:var(--notch);height:var(--notch);pointer-events:none}
+.rail__link[aria-current="page"]::before{bottom:100%;background:radial-gradient(circle at top left,var(--brand-raised) var(--notch),var(--brand-canvas) calc(var(--notch) + .5px))}
+.rail__link[aria-current="page"]::after{top:100%;background:radial-gradient(circle at bottom left,var(--brand-raised) var(--notch),var(--brand-canvas) calc(var(--notch) + .5px))}
+
+/* ── the rail's states on a desk: narrow (glyphs only, top level only) and hidden ── */
+@media (min-width:40.0625rem){
+  :host([data-rail="narrow"]) .rail{width:3.5rem}
+  /* Narrowed to icons, labels are CLIPPED, not removed: find-in-page and screen readers keep the nav. */
+  :host([data-rail="narrow"]) .rail :is(.rail__label,.rail__text,.rail__group){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0}
+  :host([data-rail="narrow"]) .rail :is(.node__kids,.node__caret,.rail__kind,.rail__find){display:none}
+  :host([data-rail="narrow"]) .rail :is(.rail__link,.rail__toggle){margin:0 8px;padding:8px 0;justify-content:center}
+  :host([data-rail="narrow"]) .rail :is(.rail__brand,.rail__who){margin-left:8px;margin-right:8px;padding-left:0;padding-right:0;justify-content:center}
+  :host([data-rail="narrow"]) .rail__badge{position:absolute;top:2px;right:4px;margin:0;min-width:16px;padding:0 4px;font-size:10px;line-height:14px}
+  :host([data-rail="narrow"]) .rail__link[aria-current="page"]{margin-right:0;padding-right:4px}
+  :host([data-rail="narrow"]) .acct__caret{display:none}
+  :host([data-rail="hidden"]) .rail{display:none}
+}
+
+/* ── full screen: the page alone with the status line; the card's own button exits, and so does Esc ── */
+:host([data-focus="true"]) :is(.env,.top,.rail){display:none}
+:host([data-focus="true"]) .frame{grid-template-columns:minmax(0,1fr)}
+:host([data-focus="true"]) .panes{padding:8px}
+.focus{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:11px;font-weight:600;padding:3px 8px;color:var(--brand-muted);background:none;border:1px solid var(--brand-line-strong);border-radius:6px;cursor:pointer;white-space:nowrap}
+.focus:hover{color:var(--brand-text);background:var(--brand-canvas)}
+.focus[aria-pressed="true"]{color:var(--brand-text);border-color:var(--brand-accent)}
+
+/* ── the account menu: a <details>, floating right of the rail, growing upward ── */
+.acct{position:relative;z-index:20}
+.acct__summary{cursor:pointer;list-style:none;border-radius:8px}
+.acct__summary::-webkit-details-marker{display:none}
+.acct__summary:hover{background:var(--brand-canvas)}
+.acct__caret{margin-left:auto;font-size:10px;color:var(--brand-muted)}
+.acct__menu{position:absolute;bottom:0;left:calc(100% + 8px);width:18rem;max-width:calc(100vw - 5rem);display:flex;flex-direction:column;gap:8px;padding:14px 16px;background:var(--brand-raised);color:var(--brand-text);border:1px solid var(--brand-line);border-radius:10px}
+.acct__facts{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;align-items:baseline}
+.acct__facts dt{font-size:11px;color:var(--brand-muted)}
+.acct__facts dd{margin:0;font-size:12px;color:var(--brand-text)}
+.acct__note{margin:0;font-size:11px;line-height:1.45;color:var(--brand-muted)}
+.acct__outbtn{display:block;width:100%;padding:8px 12px;font:inherit;font-weight:600;text-align:left;text-decoration:none;color:var(--brand-text);border:1px solid var(--brand-line);border-radius:8px}
+.acct__outbtn:hover{background:var(--brand-canvas)}
+
+/* ── the card the page sits in ── */
+.main{background:var(--brand-surface);border:1px solid var(--brand-line);border-radius:12px;box-shadow:0 1px 2px var(--brand-shadow),0 8px 24px var(--brand-shadow);min-width:0;min-height:0;overflow:auto}
+.slot__head{position:sticky;top:0;z-index:1;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:16px 20px 12px;background:var(--brand-surface);border-bottom:1px solid var(--brand-line);font-size:15px;font-weight:600;letter-spacing:-.01em;color:var(--brand-text)}
+::slotted([slot="title"]){margin:0;font:inherit;font-size:15px;font-weight:600;letter-spacing:-.01em;color:var(--brand-text)}
+::slotted([slot="note"]){flex:1 1 12rem;font-size:12px;font-weight:400;letter-spacing:0;color:var(--brand-muted)}
+/* The live sentence ("live — read as alice, 4 records") is the deaf reader's: it wraps, never an ellipsis. A <nav>
+   lens in the same slot is left alone. */
+::slotted(span[slot="note"]),::slotted(output[slot="note"]){min-width:0;overflow-wrap:anywhere}
+.slot__body{padding:20px}
+
+/* ── status line: who the shell resolved, and whether it is live ── */
+.status{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:baseline;padding:6px 20px;background:var(--brand-raised);border-top:1px solid var(--brand-line);font-size:11px;color:var(--brand-muted)}
+.status__value{font-weight:600;color:var(--brand-text)}
+/* The governance pills sit in the top bar on a desk and here on a phone: the same words, once, either way. */
+.status__gov{display:none}
+.text--ok{color:var(--state-ok)}
+.text--warn{color:var(--state-warn)}
+.text--unknown{color:var(--state-unknown);font-weight:700}
+.status__mode{margin-left:auto;font:inherit;color:var(--brand-muted);background:none;border:1px solid var(--brand-line-strong);border-radius:6px;padding:2px 8px;cursor:pointer}
+.status__mode:hover{color:var(--brand-text);background:var(--brand-sunken)}
+
+@media (max-width:60rem){
+  .panes{padding:12px;gap:12px}
+  .slot__head{padding:12px 16px 8px}
+  .slot__body{padding:16px}
+}
+/* ── the phone: the rail is a drawer under the top bar, never a clipped column ── */
+@media (max-width:40rem){
+  .top{padding:8px 12px;gap:6px 10px}
+  .top__menu{display:inline-flex;min-height:36px}
+  .top .gov{display:none}
+  /* Only the last two steps of the path stay on the bar; "…" stands for the rest, and the drawer holds it. */
+  .crumbx:not(:nth-last-child(-n+2)){display:none}
+  .crumbs--deep .crumbs__more{display:inline-flex}
+  /* Two rows: live, who and the colour mode; then the two governance marks as dotted words (the status line's own
+     shape), the outline dropped so both fit one row. Unknown keeps its weight and colour. */
+  .status__gov{order:1;flex:1 1 100%;display:flex;flex-wrap:wrap;gap:2px 16px}
+  .status__gov .pill{padding:0;border:0;line-height:inherit}
+  ::slotted(nav[slot="note"]){flex:1 1 100%}
+  .env{padding:6px 12px}
+  .status{padding:6px 12px}
+  .panes{padding:8px}
+  .slot__body{padding:12px}
+  .frame{position:relative;grid-template-columns:minmax(0,1fr)}
+  .rail{position:absolute;inset:0 auto 0 0;z-index:30;width:min(20rem,86vw);padding-top:8px;border-right:1px solid var(--brand-line);box-shadow:0 8px 24px var(--brand-shadow);transform:translateX(-100%);visibility:hidden;transition:transform .15s ease,visibility .15s}
+  :host([data-drawer="open"]) .rail{transform:none;visibility:visible}
+  :host([data-drawer="open"]) .panes{opacity:.35;pointer-events:none}
+  /* In the drawer nothing is narrowed and nothing is cut: labels wrap, rows are a finger high. */
+  .rail__toggles{display:none}
+  .rail__label{white-space:normal;overflow:visible;text-overflow:clip}
+  .rail__link{min-height:40px}
+  .acct__menu{left:12px;right:12px;width:auto;max-width:none;bottom:100%}
+  .top__menu,.status__mode,.acct__summary{min-height:44px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition-duration:.01ms !important;animation-duration:.01ms !important}
+}

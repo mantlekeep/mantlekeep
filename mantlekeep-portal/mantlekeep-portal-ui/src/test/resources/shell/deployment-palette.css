@@ -1,0 +1,6 @@
+/* Test fixture: a deployment's own palette file, with hexes no default has. */
+:root, :host { --brand-accent: #b5462f; --brand-core: #2b4c7e; }
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]), :host(:not([data-theme="dark"])) { --brand-accent: #7a2a18; --brand-core: #1d3a66; }
+}
+:root[data-theme="light"], :host([data-theme="light"]) { --brand-accent: #7a2a18; --brand-core: #1d3a66; }

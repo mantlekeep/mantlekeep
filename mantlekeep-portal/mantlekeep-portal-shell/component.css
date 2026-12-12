@@ -1,0 +1,48 @@
+/* A component page behind the host (with tokens.css and portal.css): forms, record cards, and a backend's
+   answer in words. Mobile first; every control at least 44px high. */
+.panel {
+  margin-top: 16px; padding: 16px; border-radius: var(--radius);
+  background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow);
+}
+.panel h2 { margin: 0 0 10px; font-size: 18px; }
+.form { display: grid; grid-template-columns: 1fr; gap: 10px; }
+.form label { display: grid; gap: 4px; font-size: 14px; font-weight: 600; }
+.form input, .form select {
+  min-height: 44px; padding: 0 12px; border-radius: 10px; font: inherit;
+  color: var(--ink); background: var(--panel-2); border: 1px solid var(--line);
+}
+.form input:focus-visible, .form select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.form .hint { font-weight: 400; color: var(--muted); font-size: 13px; }
+.records { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.record { padding: 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel-2); }
+.record h3 { margin: 0 0 4px; font-size: 16px; overflow-wrap: anywhere; }
+.facts { display: grid; grid-template-columns: max-content 1fr; gap: 2px 12px; margin: 6px 0 0; font-size: 14px; }
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; overflow-wrap: anywhere; }
+.record .actions { margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap; }
+.record details { margin-top: 10px; }
+.record summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; color: var(--accent); }
+.pill {
+  display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 13px; font-weight: 700;
+  border: 1px solid var(--line);
+}
+.answer { margin: 12px 0 0; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel-2); }
+.answer strong { display: block; margin-bottom: 2px; }
+.answer[data-outcome="done"] { border-color: color-mix(in srgb, var(--ok) 70%, var(--line)); }
+.answer[data-outcome="approval"] { border-color: color-mix(in srgb, var(--amber) 70%, var(--line)); }
+.answer[data-outcome="refused"] { border-color: color-mix(in srgb, var(--fail) 70%, var(--line)); }
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.tabs a {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 10px;
+  border: 1px solid var(--line); background: var(--panel-2); color: var(--ink); text-decoration: none; font-weight: 600;
+}
+.tabs a[aria-current="page"] { border-color: var(--accent); }
+pre.document {
+  margin: 8px 0 0; padding: 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel-2);
+  font-size: 13px; line-height: 1.45; overflow-x: auto; white-space: pre-wrap; overflow-wrap: anywhere;
+}
+@media (min-width: 640px) {
+  .form { grid-template-columns: repeat(2, 1fr); }
+  .form .wide, .form button { grid-column: 1 / -1; }
+}
+.facts + .records { margin-top: 14px; }

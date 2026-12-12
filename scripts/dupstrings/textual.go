@@ -35,8 +35,7 @@ func reportTextualDuplicates(roots []string, minLength, times int) bool {
 			if err != nil || info.IsDir() {
 				return nil
 			}
-			if strings.Contains(path, "/build/") || strings.Contains(path, "/.git/") ||
-				strings.Contains(path, "/node_modules/") || strings.Contains(path, "/target/") {
+			if strings.Contains(path, "/.git/") || isBuildOutput(path) {
 				return nil
 			}
 			comment, ok := scanLanguages[filepath.Ext(path)]

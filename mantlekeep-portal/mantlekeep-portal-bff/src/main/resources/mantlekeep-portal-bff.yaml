@@ -1,0 +1,147 @@
+# The portal BFF library's defaults: an app imports this file (spring.config.import) and names its portal in its own
+# portal.yaml. Secrets come from FILES in MANTLEKEEP_BFF_SECRETS_DIR (a mounted Secret in the cluster):
+#   oidc-client-secret   the Keycloak client secret
+#   db-password          the Postgres password
+# and the token key ring from MANTLEKEEP_BFF_TOKEN_KEY_FILE ("<key-id> <base64 32-byte key>" per line, first active).
+spring:
+  config:
+    import: optional:configtree:${MANTLEKEEP_BFF_SECRETS_DIR:/etc/portal-bff/secrets}/
+  threads:
+    virtual:
+      enabled: true
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+  datasource:
+    url: ${MANTLEKEEP_BFF_DB_URL}
+    username: ${MANTLEKEEP_BFF_DB_USER:portal_bff}
+    password: ${db-password}
+    hikari:
+      # Straight to Postgres: replicas x pool at or under 80 % of max_connections.
+      # Through a transaction-pooling PgBouncer (MANTLEKEEP_BFF_DB_URL names it): the bound is PgBouncer's server pool.
+      maximum-pool-size: ${MANTLEKEEP_BFF_DB_POOL:20}
+  # MANTLEKEEP_BFF_SCHEMA_INIT: always (a test environment, a laptop) creates the BFF's tables at start; never (a DBA-provisioned
+  # database) leaves them to the DBA's script, run by the owner, and the BFF connects as a service role that has no DDL. With never, a start
+  # whose tables are missing is refused, naming them (database/DatabaseSchemaCheck).
+  sql:
+    init:
+      mode: ${MANTLEKEEP_BFF_SCHEMA_INIT:always}
+      schema-locations: classpath:schema/portal-bff.sql
+      separator: "^;"
+  session:
+    jdbc:
+      initialize-schema: ${MANTLEKEEP_BFF_SCHEMA_INIT:always}
+      # Write only what changed, when the request ends (both are Spring Session's defaults, stated here).
+      flush-mode: on-save
+      save-mode: on-set-attribute
+    timeout: 30m
+  security:
+    oauth2:
+      client:
+        registration:
+          keycloak:
+            client-id: ${MANTLEKEEP_BFF_OIDC_CLIENT_ID:portal-bff}
+            client-secret: ${oidc-client-secret}
+            authorization-grant-type: authorization_code
+            redirect-uri: "{baseUrl}/api/login/oauth2/code/{registrationId}"
+            scope: openid,profile,email
+        provider:
+          keycloak:
+            issuer-uri: ${MANTLEKEEP_BFF_OIDC_ISSUER}
+            user-name-attribute: preferred_username
+  http:
+    clients:
+      connect-timeout: 2s
+      read-timeout: 10s
+      redirects: dont-follow
+
+server:
+  port: ${PORT:${MANTLEKEEP_BFF_PORT:28100}}
+  address: ${MANTLEKEEP_BFF_BIND:127.0.0.1}
+  shutdown: graceful
+  servlet:
+    session:
+      cookie:
+        # Cookies ignore the port: two portals on one host need two names, or each signs the other out. Named after the
+        # portal by default (<portal id>-session); behind the edge also path-scoped to its prefix.
+        name: ${MANTLEKEEP_BFF_SESSION_COOKIE:${mantlekeep.portal.manifest.id}-session}
+        http-only: true
+        same-site: lax
+        # true behind an https edge; a plain-http test environment sets false.
+        secure: ${MANTLEKEEP_BFF_COOKIE_SECURE:true}
+  tomcat:
+    max-connections: 10000
+  # "native" only behind a proxy that sets X-Forwarded-Proto/Host (Istio); never trusted otherwise. Under an
+  # edge's SUBPATH (X-Forwarded-Prefix) keep this "none" and name the edge in MANTLEKEEP_BFF_TRUSTED_PROXIES instead.
+  forward-headers-strategy: ${MANTLEKEEP_BFF_FORWARD_HEADERS:none}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      group:
+        # oidc (Keycloak resolved) is READINESS only: in liveness, Kubernetes would kill the pod for Keycloak's outage.
+        # Details are shown for readiness alone, so the not-ready body names the issuer and the last error.
+        readiness:
+          include: readinessState,oidc
+          show-details: always
+  health:
+    readinessstate:
+      enabled: true
+    livenessstate:
+      enabled: true
+
+mantlekeep:
+  portal:
+    # The edge (a gateway or reverse proxy) that serves this portal under a subpath such as /<portal id>/: its IP
+    # addresses, comma-separated. Only ITS X-Forwarded-Prefix/Proto/Host are honoured; anyone else's are removed.
+    # Empty (default): no subpath, and server.forward-headers-strategy alone decides.
+    trusted-proxies: ${MANTLEKEEP_BFF_TRUSTED_PROXIES:}
+    token-store:
+      key-file: ${MANTLEKEEP_BFF_TOKEN_KEY_FILE:/etc/portal-bff/token-keys/keys}
+      # Opened login tokens kept in this replica's memory; a removal elsewhere is seen within this.
+      cache-ttl: ${MANTLEKEEP_BFF_TOKEN_CACHE_TTL:15s}
+    child-token:
+      # A child's exchanged token (memory only) is exchanged again this long before it expires, so a child
+      # never receives one about to lapse. Its lifetime is the BFF client's access-token lifespan in Keycloak.
+      refresh-ahead: ${MANTLEKEEP_BFF_CHILD_TOKEN_REFRESH_AHEAD:30s}
+      # token.issuer: portal (the default): this portal signs each child's token itself. issuer is the `iss` children
+      # verify (this portal's EXTERNAL URL); key-file holds PKCS#8 RSA PEM keys, the first signs, all are published
+      # at /internal/child-tokens/jwks.json; lifetime at most 5m. Required once any child takes a portal token.
+      portal:
+        issuer: ${MANTLEKEEP_BFF_CHILD_TOKEN_ISSUER:}
+        key-file: ${MANTLEKEEP_BFF_CHILD_TOKEN_KEY_FILE:}
+        lifetime: ${MANTLEKEEP_BFF_CHILD_TOKEN_LIFETIME:5m}
+    # GET /api/shell/topology's live health: each child's upstream is probed (GET, no token, no redirect); ANY HTTP
+    # answer counts as up (a 401 is a running child), 5xx as failing, no answer within probe-timeout as down.
+    # health-paths: per child id, the path probed (default /), e.g. health-paths.reports: /actuator/health/liveness.
+    topology:
+      probe-timeout: ${MANTLEKEEP_BFF_TOPOLOGY_PROBE_TIMEOUT:1s}
+      fresh-for: ${MANTLEKEEP_BFF_TOPOLOGY_FRESH_FOR:5s}
+      health-paths: {}
+      # true: admins see each backend's host:port (the deployment's own config, no-store, Admins only). false: only
+      # its reach (loopback / cluster / network), for a deployment that keeps upstream addresses out of every browser.
+      show-backend-addresses: ${MANTLEKEEP_BFF_TOPOLOGY_SHOW_BACKEND_ADDRESSES:true}
+    session:
+      # A request on an unchanged session writes its last access at most this often; idle sessions
+      # end up to this much EARLY. Must be shorter than spring.session.timeout.
+      last-access-write-interval: ${MANTLEKEEP_BFF_SESSION_LAST_ACCESS_WRITE:60s}
+    events:
+      # LISTEN needs a real session: straight to Postgres, never through a transaction pooler.
+      listen-url: ${MANTLEKEEP_BFF_DB_LISTEN_URL:${spring.datasource.url}}
+    # Which portal THIS deployment is: one app per portal, each with
+    # its own Keycloak client, session cookie and database. Roles are any-of, matched against the person's
+    # `groups` claim; empty is refused at start (it would open the portal to everyone signed in). Components and their views (with their own roles)
+    # come from the deployment's config file (the app's own portal.yaml).
+    manifest:
+      id: ${MANTLEKEEP_BFF_PORTAL_ID}
+      label: ${MANTLEKEEP_BFF_PORTAL_LABEL}
+      roles: ${MANTLEKEEP_BFF_PORTAL_ROLES:Users}
+    # The children: from config (the registry port's embedded adapter). Upstreams are the
+    # BFF's to know; the browser only ever sees /apps/<id>/. path-prefix: keep for a child that serves
+    # under its route itself (Next.js basePath); default strip.
+    apps: []

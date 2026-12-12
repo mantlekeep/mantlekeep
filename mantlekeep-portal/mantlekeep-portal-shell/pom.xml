@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The shell: the files named in packaged-files.txt plus everything under vendor/, packed to META-INF/resources/shell/,
+     and their content-hash version at META-INF/mantle/shell-version (pack/PackShell.java). Lit, the Carbon web
+     components and the IBM Plex fonts are prebuilt in vendor/ (their licences in vendor/LICENSES/), so this build needs
+     no npm. -->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>dev.mantlekeep</groupId>
+    <artifactId>mantlekeep-portal</artifactId>
+    <version>${revision}</version>
+  </parent>
+
+  <artifactId>mantlekeep-portal-shell</artifactId>
+  <name>MantleKeep portal shell</name>
+  <description>The portal shell's browser files (the frame every page sits in), packed as a jar with a content-hash version.</description>
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>exec-maven-plugin</artifactId>
+        <executions>
+          <execution>
+            <id>pack-shell</id>
+            <phase>generate-resources</phase>
+            <goals><goal>exec</goal></goals>
+            <configuration>
+              <executable>${java.home}/bin/java</executable>
+              <arguments>
+                <argument>pack/PackShell.java</argument>
+                <argument>${project.basedir}</argument>
+                <argument>${project.build.outputDirectory}</argument>
+              </arguments>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+</project>
